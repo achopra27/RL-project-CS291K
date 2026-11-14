@@ -1,0 +1,3 @@
+[submodule "libs/NeuralPlane"]
+	path = libs/NeuralPlane
+	url = https://github.com/xuecy22/NeuralPlane.git
