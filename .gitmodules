@@ -1,3 +1,9 @@
 [submodule "libs/NeuralPlane"]
 	path = libs/NeuralPlane
 	url = https://github.com/xuecy22/NeuralPlane.git
+[submodule "fixed-wing-gym"]
+	path = fixed-wing-gym
+	url = https://github.com/eivindeb/fixed-wing-gym
+[submodule "pyfly"]
+	path = pyfly
+	url = https://github.com/eivindeb/pyfly
