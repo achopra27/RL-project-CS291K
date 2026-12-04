@@ -1,0 +1,139 @@
+{
+  "id": "T2",
+  "name": "Trim and flight envelope",
+  "status": "WARN",
+  "summary": "level trim at 15 m/s: alpha 3.24 deg, throttle 0.231; gamma_max 20.3 deg (Table I model 26.0); CL_max 0.895 (Table I 1.0987)",
+  "metrics": {
+    "airframe_vs_table_I": {
+      "mass": {
+        "pyfly": 3.364,
+        "table_I": 3.36,
+        "rel_diff": 0.0012
+      },
+      "S": {
+        "pyfly": 0.75,
+        "table_I": 0.75,
+        "rel_diff": 0.0
+      },
+      "AR": {
+        "pyfly": 5.88,
+        "table_I": 5.88,
+        "rel_diff": 0.0
+      },
+      "CD0 (C_D_p)": {
+        "pyfly": 0.0102,
+        "table_I": 0.0102,
+        "rel_diff": 0.0
+      },
+      "e (Oswald)": {
+        "pyfly": 0.9935,
+        "table_I": 0.9,
+        "rel_diff": 0.1039
+      }
+    },
+    "level_trim_15mps": {
+      "alpha_deg": 3.237,
+      "beta_deg": 0.0115,
+      "roll_deg": -0.0055,
+      "elevator_deg": 0.935,
+      "aileron_deg": 0.0963,
+      "throttle": 0.2307,
+      "solver_residual": 6.896664450000577e-17
+    },
+    "open_loop_trim_hold_20s": {
+      "dVa_mps": -0.0,
+      "dh_m": 0.0,
+      "droll_deg": 0.0003,
+      "dpitch_deg": -0.0
+    },
+    "gamma_max_15mps_deg": {
+      "pyfly": 20.27,
+      "table_I_model": 25.97,
+      "climb_trim_alpha_deg": 2.85,
+      "climb_trim_elevator_deg": 1.36
+    },
+    "power_15mps_W": {
+      "pyfly_full_throttle": 194.6,
+      "table_I_eta_Pmax": 240.0
+    },
+    "lift": {
+      "CL_max_pyfly": 0.8949,
+      "CL_max_table_I": 1.0987,
+      "alpha_stall_deg": 12.7,
+      "V_stall_mps": 8.96,
+      "n_max_aero_at_15mps": 2.8,
+      "n_at_45deg_bank": 1.414
+    },
+    "gamma_max_vs_Va_deg": {
+      "11": [
+        24.72,
+        38.53
+      ],
+      "12": [
+        23.71,
+        34.47
+      ],
+      "13": [
+        22.61,
+        31.16
+      ],
+      "14": [
+        21.47,
+        28.37
+      ],
+      "15": [
+        20.27,
+        25.97
+      ],
+      "16": [
+        19.05,
+        23.87
+      ],
+      "17": [
+        17.79,
+        21.99
+      ],
+      "18": [
+        16.51,
+        20.29
+      ],
+      "19": [
+        15.2,
+        18.73
+      ],
+      "20": [
+        13.88,
+        17.3
+      ],
+      "21": [
+        12.53,
+        15.96
+      ],
+      "22": [
+        11.17,
+        14.7
+      ],
+      "23": [
+        9.8,
+        13.51
+      ],
+      "24": [
+        8.4,
+        12.38
+      ],
+      "25": [
+        6.99,
+        11.29
+      ]
+    }
+  },
+  "notes": [
+    "Oswald efficiency differs: PyFly 0.9935 vs Table I 0.9 (affects induced drag in the planner model only).",
+    "gamma_max at 15 m/s: PyFly 20.3 deg vs Table I model 26.0 deg (-22%). Plan climbs with the PyFly value.",
+    "CL_max: PyFly 0.895 vs Table I 1.0987 (-19%).",
+    "Full-throttle propulsive power at 15 m/s: PyFly 195 W vs Table I eta*P_max = 240 W."
+  ],
+  "figures": [
+    "t2_trim_envelope.png"
+  ]
+}

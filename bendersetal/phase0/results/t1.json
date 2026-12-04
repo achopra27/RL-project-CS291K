@@ -1,0 +1,114 @@
+{
+  "id": "T1",
+  "name": "Wind kinematics",
+  "status": "PASS",
+  "summary": "worst position error 0.000 m (tol 0.5), worst airspeed difference 0.0000 m/s (tol 0.01) over 5 wind cases",
+  "metrics": {
+    "from N (toward S)": {
+      "wind_ned": [
+        -5.0,
+        0.0,
+        0.0
+      ],
+      "max_pos_err_m": 0.0,
+      "max_Va_diff_mps": 0.0,
+      "drift_m": [
+        -150.0,
+        0.0,
+        -0.0
+      ],
+      "expected_drift_m": [
+        -150.0,
+        0.0,
+        0.0
+      ],
+      "terminated": null
+    },
+    "from E (toward W)": {
+      "wind_ned": [
+        0.0,
+        -5.0,
+        0.0
+      ],
+      "max_pos_err_m": 0.0,
+      "max_Va_diff_mps": 0.0,
+      "drift_m": [
+        -0.0,
+        -150.0,
+        -0.0
+      ],
+      "expected_drift_m": [
+        0.0,
+        -150.0,
+        0.0
+      ],
+      "terminated": null
+    },
+    "from S (toward N)": {
+      "wind_ned": [
+        5.0,
+        0.0,
+        0.0
+      ],
+      "max_pos_err_m": 0.0,
+      "max_Va_diff_mps": 0.0,
+      "drift_m": [
+        150.0,
+        0.0,
+        -0.0
+      ],
+      "expected_drift_m": [
+        150.0,
+        0.0,
+        0.0
+      ],
+      "terminated": null
+    },
+    "from W (toward E)": {
+      "wind_ned": [
+        0.0,
+        5.0,
+        0.0
+      ],
+      "max_pos_err_m": 0.0,
+      "max_Va_diff_mps": 0.0,
+      "drift_m": [
+        -0.0,
+        150.0,
+        -0.0
+      ],
+      "expected_drift_m": [
+        0.0,
+        150.0,
+        0.0
+      ],
+      "terminated": null
+    },
+    "oblique + downdraft": {
+      "wind_ned": [
+        3.0,
+        -4.0,
+        1.0
+      ],
+      "max_pos_err_m": 0.0,
+      "max_Va_diff_mps": 0.0,
+      "drift_m": [
+        90.0,
+        -120.0,
+        30.0
+      ],
+      "expected_drift_m": [
+        90.0,
+        -120.0,
+        30.0
+      ],
+      "terminated": null
+    }
+  },
+  "notes": [
+    "PyFly wind is the NED vector the air moves toward; paper's 'psi_w = 180 deg' (wind from north) is wind=[-5, 0, 0]."
+  ],
+  "figures": [
+    "t1_wind_kinematics.png"
+  ]
+}

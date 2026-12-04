@@ -1,0 +1,32 @@
+{
+  "id": "T5",
+  "name": "Available signals",
+  "status": "PASS",
+  "summary": "v_g RMS err 0.0000 m/s, R_bn max err 5.6e-16, Va max err 3.6e-15 m/s, f_z RMS err 0.0000 m/s^2; f_z only reachable through private PyFly._forces",
+  "metrics": {
+    "checks": {
+      "v_g NED": true,
+      "R_bn": true,
+      "Va": true,
+      "f_z": true,
+      "crab nonzero in crosswind": true
+    },
+    "vg_rms_err_mps": 2.3288661992271663e-05,
+    "R_bn_max_err": 5.551115123125783e-16,
+    "Va_max_err_mps": 3.552713678800501e-15,
+    "fz_rms_err_mps2": 1.388505461594131e-05,
+    "f_rms_err_mps2": 4.656779035644784e-05,
+    "fz_mean_mps2": -10.345,
+    "crab_max_abs_deg": 24.79,
+    "pyfly_exposes_specific_force_state": false,
+    "terminated": null
+  },
+  "notes": [
+    "v_g, chi, R_bn and V_a are derivable from public PyFly state.",
+    "f_z (accelerometer) is NOT a PyFly state; it was obtained by calling the private PyFly._forces and subtracting gravity. Phase 1 needs a wrapper hook that records (f_aero + f_prop) / m after each step.",
+    "Body velocity_u/v/w in PyFly is ground velocity in body axes, not airspeed."
+  ],
+  "figures": [
+    "t5_signals.png"
+  ]
+}
