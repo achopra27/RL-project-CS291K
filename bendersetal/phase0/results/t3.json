@@ -1,0 +1,68 @@
+{
+  "id": "T3",
+  "name": "Coordinated turns",
+  "status": "FAIL",
+  "summary": "worst turn-rate error 8.3% (tol 5%), worst steady |beta| 6.61 deg (tol 2.0) at banks [15, 30, 45] deg",
+  "metrics": {
+    "bank_15deg": {
+      "roll_mean_deg": 15.0,
+      "Va_mean_mps": 15.001,
+      "turn_rate_deg_s": 9.439,
+      "turn_rate_expected_deg_s": 10.039,
+      "turn_rate_rel_err": -0.0598,
+      "beta_mean_deg": 1.803,
+      "beta_max_abs_deg_steady": 1.803,
+      "beta_max_abs_deg_whole_run": 6.46,
+      "turn_radius_m": 91.1,
+      "turn_radius_expected_m": 85.6,
+      "alt_err_max_m": 0.044,
+      "throttle_mean": 0.238,
+      "throttle_saturated_frac": 0.0,
+      "pitch_mean_deg": 3.76,
+      "terminated": null,
+      "pass": false
+    },
+    "bank_30deg": {
+      "roll_mean_deg": 30.0,
+      "Va_mean_mps": 15.005,
+      "turn_rate_deg_s": 20.165,
+      "turn_rate_expected_deg_s": 21.623,
+      "turn_rate_rel_err": -0.0675,
+      "beta_mean_deg": 3.869,
+      "beta_max_abs_deg_steady": 3.874,
+      "beta_max_abs_deg_whole_run": 12.993,
+      "turn_radius_m": 42.6,
+      "turn_radius_expected_m": 39.8,
+      "alt_err_max_m": 0.197,
+      "throttle_mean": 0.272,
+      "throttle_saturated_frac": 0.0,
+      "pitch_mean_deg": 5.36,
+      "terminated": null,
+      "pass": false
+    },
+    "bank_45deg": {
+      "roll_mean_deg": 44.99,
+      "Va_mean_mps": 15.008,
+      "turn_rate_deg_s": 34.324,
+      "turn_rate_expected_deg_s": 37.445,
+      "turn_rate_rel_err": -0.0834,
+      "beta_mean_deg": 6.61,
+      "beta_max_abs_deg_steady": 6.635,
+      "beta_max_abs_deg_whole_run": 19.521,
+      "turn_radius_m": 25.1,
+      "turn_radius_expected_m": 23.0,
+      "alt_err_max_m": 0.552,
+      "throttle_mean": 0.362,
+      "throttle_saturated_frac": 0.0,
+      "pitch_mean_deg": 8.25,
+      "terminated": null,
+      "pass": false
+    }
+  },
+  "notes": [
+    "Harness sets the bundled PID's roll integral gain to 0.3 so the bank reaches its reference (PyFly's default k_i_phi = 0 leaves a steady-state error; see T4)."
+  ],
+  "figures": [
+    "t3_coordinated_turn.png"
+  ]
+}

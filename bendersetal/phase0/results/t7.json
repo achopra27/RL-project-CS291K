@@ -1,0 +1,32 @@
+{
+  "id": "T7",
+  "name": "Determinism, speed, pitfalls",
+  "status": "WARN",
+  "summary": "deterministic=True, seed-sensitive=True; 0.491 / 0.549 wall s per sim s (calm / turbulence), ~110 s for a 200 s scenario",
+  "metrics": {
+    "determinism": {
+      "max_diff_same_seed": 0.0,
+      "max_diff_seed_0_vs_1": 1.0245547194368054,
+      "deterministic": true,
+      "seed_sensitive": true
+    },
+    "speed": {
+      "wall_s_per_sim_s_no_turbulence": 0.491,
+      "wall_s_per_sim_s_turbulence": 0.549,
+      "projected_wall_s_200s_scenario": 109.8
+    },
+    "pitfalls": {
+      "seed_without_argument": "TypeError: unsupported operand type(s) for +: 'NoneType' and 'int'",
+      "position_d_unconstrained": true,
+      "attitude_history_len": 25977,
+      "steps": 1000,
+      "roll_history_len": 1001
+    }
+  },
+  "notes": [
+    "PyFly.seed() with no argument raises TypeError; always pass an int.",
+    "position_d has no constraint_max, so the simulation continues below ground (seen in check_wind.py: final position_d = +1.07 m). Add a ground check in phase 1.",
+    "Attitude quaternion history holds 25977 entries after 1000 steps (roll history: 1001): _set_states_from_ode_solution appends on every ODE evaluation. Harmless for 200 s runs, but don't use it as a per-step log."
+  ],
+  "figures": []
+}

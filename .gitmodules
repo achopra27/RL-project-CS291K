@@ -1,0 +1,7 @@
+[submodule "pyfly"]
+	path = external/pyfly
+	url = https://github.com/eivindeb/pyfly
+
+[submodule "fixed-wing-gym"]
+	path = external/fixed-wing-gym
+	url = https://github.com/eivindeb/fixed-wing-gym
