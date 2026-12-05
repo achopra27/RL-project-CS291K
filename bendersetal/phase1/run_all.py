@@ -3,8 +3,9 @@
 Each script runs in a fresh process (no shared state between checks). Afterwards the
 regenerated results/*.json are compared with the versions committed in git HEAD: any
 difference means a result depends on run order, leftover state or an unseeded source
-of randomness. Figures (PNG) are not compared, since their bytes can change with the
-matplotlib build even when the data is identical.
+of randomness. Wall-clock timing fields (wall_*) are ignored. Figures (PNG) are not
+compared, since their bytes can change with the matplotlib build even when the data is
+identical.
 
 Usage: .venv/bin/python bendersetal/phase1/run_all.py [--no-reproducibility]
 Takes about 15 minutes.
@@ -38,6 +39,15 @@ def status_of(json_path):
     return "UNKNOWN"
 
 
+def strip_timing(obj):
+    """Drop wall-clock fields (they vary with machine load, not with the simulation)."""
+    if isinstance(obj, dict):
+        return {k: strip_timing(v) for k, v in obj.items() if not k.startswith("wall_")}
+    if isinstance(obj, list):
+        return [strip_timing(v) for v in obj]
+    return obj
+
+
 def committed_json(rel):
     path = (HERE / rel).relative_to(REPO).as_posix()
     out = subprocess.run(["git", "show", f"HEAD:{path}"], cwd=REPO, capture_output=True, text=True)
@@ -69,7 +79,7 @@ def main():
             new = json.loads((HERE / rel).read_text())
             if old is None:
                 note = "not committed yet: no reproducibility baseline"
-            elif old == new:
+            elif strip_timing(old) == strip_timing(new):
                 note = "reproduces committed result exactly"
             else:
                 note = "DIFFERS from committed result"

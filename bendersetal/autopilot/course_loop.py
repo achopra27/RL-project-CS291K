@@ -22,6 +22,8 @@ PHI_CMD_MAX = np.radians(42.0)  # roll command limit: the roll loop overshoots a
                                 # actual bank within PHI_MAX
 COS_ZETA_MIN = 0.5              # guard for eq. 16 when the crab angle is large (|zeta| > 60 deg)
 REVERSAL_HYSTERESIS = np.radians(10.0)  # near +-180 deg keep the previous turn direction (V4)
+PHI_RATE_MAX = np.radians(45.0)         # roll-command rate limit [rad/s]: full bank reversals
+                                        # drive sideslip to ~60 deg on PyFly's X8 (guidance tests)
 
 
 @dataclass
@@ -53,18 +55,21 @@ class CourseLoop:
     """
 
     def __init__(self, dt, gains, crab_compensation=True, phi_max=PHI_CMD_MAX,
-                 reversal_hysteresis=REVERSAL_HYSTERESIS):
+                 reversal_hysteresis=REVERSAL_HYSTERESIS, phi_rate_max=PHI_RATE_MAX):
         self.dt, self.g = dt, gains
         self.crab_compensation = crab_compensation
         self.phi_max = phi_max
         self.reversal_hysteresis = reversal_hysteresis
+        self.phi_rate_max = phi_rate_max
         self.integral = 0.0
         self.prev_error = None
+        self.prev_phi_c = None
         self.last = {}
 
     def reset(self):
         self.integral = 0.0
         self.prev_error = None
+        self.prev_phi_c = None
 
     def _course_error(self, chi_c, chi):
         """Wrapped course error with turn-direction hysteresis near +-180 deg.
@@ -88,16 +93,27 @@ class CourseLoop:
             denom *= max(np.cos(zeta), COS_ZETA_MIN)
         return np.arctan(Vg * chi_dot / denom)
 
-    def update(self, chi_c, chi, psi, Vg):
-        """Roll command [rad] from commanded course chi_c, course chi, heading psi, ground speed Vg."""
+    def update(self, chi_c, chi, psi, Vg, phi=None):
+        """Roll command [rad] from commanded course chi_c, course chi, heading psi, ground speed Vg.
+
+        phi: current bank angle, used only to start the rate limiter on the first call
+        (defaults to 0, wings level).
+        """
         error = self._course_error(chi_c, chi)
         zeta = wrap(chi - psi)
         chi_dot_c = self.g.kp * error + self.g.ki * self.integral
         phi_unsat = self._phi_from_rate(chi_dot_c, Vg, zeta)
-        phi_c = float(np.clip(phi_unsat, -self.phi_max, self.phi_max))
+        phi_clipped = float(np.clip(phi_unsat, -self.phi_max, self.phi_max))
+        if self.prev_phi_c is None:
+            self.prev_phi_c = float(phi) if phi is not None else 0.0
+        step = self.phi_rate_max * self.dt
+        phi_c = float(np.clip(phi_clipped, self.prev_phi_c - step, self.prev_phi_c + step))
+        self.prev_phi_c = phi_c
+        # hold the integrator while the output is limited (magnitude or rate) in the error's direction
+        limited = phi_c != phi_unsat
         saturated = abs(phi_unsat) > self.phi_max
-        if not (saturated and np.sign(error) == np.sign(phi_unsat)):
+        if not (limited and np.sign(error) == np.sign(phi_unsat - phi_c)):
             self.integral += self.dt * error
         self.last = {"chi_c": chi_c, "chi": chi, "error": error, "zeta": zeta, "Vg": Vg,
-                     "chi_dot_c": chi_dot_c, "phi_c": phi_c, "saturated": saturated}
+                     "chi_dot_c": chi_dot_c, "phi_c": phi_c, "saturated": saturated, "limited": limited}
         return phi_c

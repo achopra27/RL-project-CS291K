@@ -55,15 +55,15 @@
       "terminated": null
     },
     "step_+45": {
-      "rise_time_s": 0.49,
-      "overshoot_pct": 9.0,
-      "settling_time_5pct_s": 2.91,
-      "final_value": 45.025950669665136,
+      "rise_time_s": 0.48,
+      "overshoot_pct": 9.2,
+      "settling_time_5pct_s": 2.95,
+      "final_value": 45.028686772689646,
       "reference": 45.0,
-      "steady_state_error": -0.025950669665135706,
+      "steady_state_error": -0.028686772689646034,
       "steady_state_error_pct_of_step": -0.1,
       "stable": true,
-      "max_abs_beta_deg": 31.1,
+      "max_abs_beta_deg": 30.0,
       "terminated": null
     },
     "bundled_+30": {
@@ -91,15 +91,15 @@
       "terminated": null
     },
     "reversal_+30_-30": {
-      "rise_time_s": 0.53,
-      "overshoot_pct": 10.3,
-      "settling_time_5pct_s": 2.72,
-      "final_value": -30.06800658312829,
+      "rise_time_s": 0.52,
+      "overshoot_pct": 9.3,
+      "settling_time_5pct_s": 2.9,
+      "final_value": -30.20354595212809,
       "reference": -30.0,
-      "steady_state_error": 0.068006583128291,
-      "steady_state_error_pct_of_step": -0.1,
+      "steady_state_error": 0.20354595212808846,
+      "steady_state_error_pct_of_step": -0.3,
       "stable": true,
-      "max_abs_beta_deg": 48.0,
+      "max_abs_beta_deg": 42.5,
       "terminated": null
     },
     "turbulence_W20_8": {

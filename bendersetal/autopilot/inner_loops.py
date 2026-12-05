@@ -27,7 +27,8 @@ from trim feed-forward instead of pre-loaded integrators.
 All loops use conditional integration (no integration while the output is saturated
 in the direction of the error). The aileron limit accounts for elevon mixing: the X8's
 elevons are right = e - a and left = e + a, each limited to [-30, 35] deg, so the
-aileron authority left over depends on the elevator command.
+aileron authority left over depends on the elevator command. The elevator is limited to
+[-20, 25] deg so that at least 10 deg of aileron always remains (AILERON_RESERVE).
 """
 from dataclasses import dataclass
 
@@ -35,6 +36,11 @@ import numpy as np
 
 ELEVON_MIN, ELEVON_MAX = np.radians(-30.0), np.radians(35.0)
 AILERON_MAX = np.radians(30.0)
+# Aileron authority kept in reserve on the shared elevons: the elevator command is limited
+# so that at least AILERON_RESERVE of aileron always remains. Without it, a saturated pitch
+# loop (+35 deg elevator) left zero aileron and roll went uncontrolled (guidance tests).
+AILERON_RESERVE = np.radians(10.0)
+ELEVATOR_MIN, ELEVATOR_MAX = ELEVON_MIN + AILERON_RESERVE, ELEVON_MAX - AILERON_RESERVE
 
 
 @dataclass
@@ -185,7 +191,7 @@ class InnerLoops:
         p, q = s["omega_p"].value, s["omega_q"].value
 
         # elevator first: the aileron authority depends on it
-        d_e = self.pitch.update(theta_c - theta, q, ELEVON_MIN, ELEVON_MAX)
+        d_e = self.pitch.update(theta_c - theta, q, ELEVATOR_MIN, ELEVATOR_MAX)
         a_lim = self.aileron_limit(d_e)
         phi_ref = self._shape_roll(phi_c, phi)
         d_a = self.roll.update(phi_ref - phi, p, -a_lim, a_lim)

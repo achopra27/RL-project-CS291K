@@ -42,7 +42,7 @@ class Autopilot:
     def action(self, state, chi_c, h_c, va_c):
         chi, Vg = course_and_ground_speed(state)
         h, _ = altitude_and_rate(state)
-        phi_c = self.course.update(chi_c, chi, state["yaw"].value, Vg)
+        phi_c = self.course.update(chi_c, chi, state["yaw"].value, Vg, phi=state["roll"].value)
         theta_c, throttle_c = self.longitudinal.update(h_c, h, va_c, state["Va"].value)
         u = self.inner.action(state, phi_c, theta_c, va_c, throttle_c=throttle_c)
         self.last = {"chi": chi, "Vg": Vg, "h": h, "chi_c": chi_c, "h_c": h_c, "va_c": va_c,

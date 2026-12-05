@@ -5,20 +5,20 @@
   "results": {
     "V1_turn_and_altitude": {
       "step_+90": {
-        "settling_time_s": 7.370000000000001,
-        "max_abs_roll_deg": 43.4,
-        "max_altitude_dip_m": 3.01,
+        "settling_time_s": 7.99,
+        "max_abs_roll_deg": 43.2,
+        "max_altitude_dip_m": 2.92,
         "mode_switches": 0,
-        "max_alpha_deg": 8.5,
+        "max_alpha_deg": 7.8,
         "terminated": null,
         "pass": true
       },
       "step_-90": {
-        "settling_time_s": 7.1899999999999995,
+        "settling_time_s": 7.859999999999999,
         "max_abs_roll_deg": 43.1,
-        "max_altitude_dip_m": 3.1,
+        "max_altitude_dip_m": 2.95,
         "mode_switches": 0,
-        "max_alpha_deg": 8.6,
+        "max_alpha_deg": 7.9,
         "terminated": null,
         "pass": true
       }
@@ -188,8 +188,8 @@
         "delta_deg": 180.0,
         "phi_c_sign_flips_while_error_gt_90": 0,
         "turn_direction": "right",
-        "settling_time_s": 6.130000000000001,
-        "max_abs_roll_deg": 45.5,
+        "settling_time_s": 6.620000000000001,
+        "max_abs_roll_deg": 44.8,
         "terminated": null,
         "pass": true
       },
@@ -197,8 +197,8 @@
         "delta_deg": 179.9,
         "phi_c_sign_flips_while_error_gt_90": 0,
         "turn_direction": "right",
-        "settling_time_s": 6.120000000000001,
-        "max_abs_roll_deg": 45.5,
+        "settling_time_s": 6.609999999999999,
+        "max_abs_roll_deg": 44.8,
         "terminated": null,
         "pass": true
       },
@@ -206,8 +206,8 @@
         "delta_deg": -179.9,
         "phi_c_sign_flips_while_error_gt_90": 0,
         "turn_direction": "left",
-        "settling_time_s": 6.07,
-        "max_abs_roll_deg": 45.3,
+        "settling_time_s": 6.58,
+        "max_abs_roll_deg": 44.8,
         "terminated": null,
         "pass": true
       }
@@ -259,8 +259,8 @@
         "max_abs_altitude_error_m": 2.81,
         "mode_switches": 0,
         "terminated": null,
-        "wall_time_s": 130.7,
-        "wall_s_per_sim_s": 0.436,
+        "wall_time_s": 113.5,
+        "wall_s_per_sim_s": 0.378,
         "attitude_history_entries": 782647,
         "attitude_history_per_step": 26.1,
         "attitude_history_mb_estimate": 112.7,
@@ -274,8 +274,8 @@
         "max_abs_altitude_error_m": 2.55,
         "mode_switches": 0,
         "terminated": null,
-        "wall_time_s": 162.9,
-        "wall_s_per_sim_s": 0.543,
+        "wall_time_s": 123.4,
+        "wall_s_per_sim_s": 0.411,
         "attitude_history_entries": 782905,
         "attitude_history_per_step": 26.1,
         "attitude_history_mb_estimate": 112.7,
@@ -289,8 +289,8 @@
         "max_abs_altitude_error_m": 2.7,
         "mode_switches": 0,
         "terminated": null,
-        "wall_time_s": 133.1,
-        "wall_s_per_sim_s": 0.444,
+        "wall_time_s": 138.9,
+        "wall_s_per_sim_s": 0.463,
         "attitude_history_entries": 783511,
         "attitude_history_per_step": 26.1,
         "attitude_history_mb_estimate": 112.8,

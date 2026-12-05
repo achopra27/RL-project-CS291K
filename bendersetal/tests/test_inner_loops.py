@@ -100,3 +100,14 @@ def test_inertia_override_recomputes_gammas_in_place():
 def test_inertia_override_rejects_unknown_keys():
     with pytest.raises(KeyError):
         PaperPyFly(config_kw={"inertia_override": {"Jyy": 1.0}})
+
+
+def test_elevator_limited_to_keep_aileron_reserve():
+    from autopilot.inner_loops import AILERON_RESERVE, ELEVATOR_MAX, ELEVATOR_MIN
+    loops = InnerLoops(0.01, TRIM, LoopGains(1.0, 0.0, 0.0), roll_cmd_tau=0.0)
+    u = loops.action(state(pitch=np.radians(60)), np.radians(40), 0.0, 15.0)   # wants full nose-down
+    assert u[0] == pytest.approx(ELEVATOR_MAX)
+    assert loops.last["aileron_limit"] == pytest.approx(AILERON_RESERVE)
+    assert abs(u[1]) == pytest.approx(AILERON_RESERVE)  # roll still commanded
+    u = loops.action(state(pitch=np.radians(-60)), 0.0, np.radians(30), 15.0)  # full nose-up
+    assert u[0] == pytest.approx(ELEVATOR_MIN)

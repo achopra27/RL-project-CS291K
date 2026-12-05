@@ -220,3 +220,53 @@ def fly_autopilot(command, duration, wind=(0.0, 0.0, 0.0), yaw=0.0, alt=ALT, pos
     for key, val in rec.items():
         log[key] = np.array(val)
     return log
+
+
+# ------------------------------------------------------------------ guided flight (P6+)
+
+def fly_guided(waypoints, duration, wind=(0.0, 0.0, 0.0), crab_compensation=True, sensors=True,
+               seed=0, sensor_seed=0, va_c=VA, start_offset=(0.0, 0.0, 0.0), **config_kw):
+    """Fly the full guidance + autopilot along NED waypoints from the first waypoint,
+    heading along the first segment (plus start_offset in NED, metres).
+
+    One measurement per step feeds both guidance and autopilot. Returns the run() log
+    plus per-step arrays (aligned with log["t"][1:]): e_py, e_h, chi, chi_c, chi_d,
+    segment, mode, phi_c, zeta, finished; and log["t_finished"] (None if not reached).
+    """
+    from autopilot import Autopilot
+    from guidance import Guidance
+    from sim import Sensors
+
+    tr = trim()
+    guide = Guidance(waypoints, va_c=va_c)
+    wp = guide.manager.wp
+    start = wp[0] + np.asarray(start_offset, dtype=float)
+    yaw0 = float(guide.manager.chi_seg[0])
+    sim = PaperPyFly(config_kw=config_kw or None)
+    sim.seed(seed)
+    sim.reset(trim_state(sim, tr, alt=-start[2], wind=wind, yaw=yaw0, north=start[0], east=start[1]))
+    ap = Autopilot(sim.dt, sim.params, tr, crab_compensation=crab_compensation)
+    meas = Sensors(seed=sensor_seed, enabled=sensors)
+    keys_g = ("e_py", "e_h", "chi_d", "segment", "finished")
+    keys_a = ("chi", "chi_c", "mode", "phi_c", "zeta")
+    rec = {k: [] for k in keys_g + keys_a}
+    done = {"t": None}
+
+    def controller(s, k):
+        m = meas.measure(s)
+        chi_c, h_c, va = guide.command(m)
+        u = ap.action(m, chi_c, h_c, va)
+        for key in keys_g:
+            rec[key].append(guide.last[key])
+        for key in keys_a:
+            rec[key].append(ap.last[key])
+        if guide.finished and done["t"] is None:
+            done["t"] = k * s.dt
+        return u
+
+    log = run(sim, controller, duration)
+    for key, val in rec.items():
+        log[key] = np.array(val)
+    log["t_finished"] = done["t"]
+    log["waypoints"] = wp
+    return log

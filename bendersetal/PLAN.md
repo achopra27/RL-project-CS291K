@@ -92,14 +92,15 @@ Run with `.venv/bin/python bendersetal/phase0/run_all.py` (about 4 min). Full re
 
 Neither the estimator nor the planner can be rebuilt exactly from this paper alone. The control laws can, apart from two sign errors. Compare **trends and ratios**, not exact numbers, for this reason as well as the missing scenario geometry.
 
-### Control (§IV, p. 4–5): two sign errors as printed
+### Control (§IV, p. 4–5): three errors as printed
 
 | Eq. | Problem | Fix |
 |---|---|---|
 | 12–13 (LOS) | The paper defines e = p_A − p, the opposite of Beard's convention. Combined with the minus sign in eq. 12, this steers away from the path: on a north path (χ_p = 0) with the aircraft 10 m east, e_py = −10 and χ_c = atan(+10/12) ≈ +40°, further east. | Use Beard ch. 10: e_py from p − r, with χ_c = χ_d − atan(e_py / ΔL). |
 | 14 (vertical) | On a climbing segment q_d < 0, so the "+" term commands h_c *below* p_A, decreasing further along the segment. | h_c = −p_A,d **−** √(s_n² + s_e²) · q_d / √(q_n² + q_e²). |
+| 10–11 (waypoint switching) | n = (q_AB − q_BC)/‖q_AB − q_BC‖ with 0 ≥ (p − p_B)ᵀn. On collinear segments (most of a path discretised every 5 m) n is 0/0. On a 90° corner the difference vector lies along the switching line, so the condition already holds at p_A. | Beard ch. 10: n = (q̂_AB + q̂_BC)/‖q̂_AB + q̂_BC‖ (unit vectors), switch when (p − p_B)ᵀn ≥ 0. Found while implementing the guidance (phase 1). |
 
-Unit-test both: an aircraft right of the path gets a left correction, and a climbing segment commands rising h_c.
+Unit-test all three: an aircraft right of the path gets a left correction, a climbing segment commands rising h_c, and switching happens at the bisector (tests/test_guidance.py also documents each printed form failing).
 
 Also from §IV–V:
 - **Not given:** gains (only "select as in [3, ch. 6.3.2]"), the inner loops, and the flight-stage state machine. All come from Beard ch. 6.
@@ -308,8 +309,8 @@ Not changed (T7 pitfalls, outside the plan's scope): `seed()` still needs an int
 | Inner loops | Beard ch. 6 | Retune roll (faster, k_i > 0; T4). Keep pitch (fast enough). Airspeed → throttle, with trim throttle 0.231 (T2) as feedforward. |
 | Course loop | Eq. 15, then eq. 16 or eq. 17 (switchable) | PI with angle wrapping and anti-windup. Saturate φ_c at 45°, the controller limit; the planner uses 40° (S&P margin). ζ = χ − ψ from true yaw. |
 | Altitude loop | Beard ch. 6 | Altitude → pitch, PI, with a climb/hold state machine. Keep θ_c and α within the T2 envelope (stall at α = 12.7°). |
-| Path manager | Eq. 10–11; predicted waypoint at ΔT = 0.5 s | Half-plane switching. χ_d taken at p_pred. |
-| Path following | Eq. 12–14 **with the corrected signs** (see "Paper specification gaps") | ΔL = 12 m. |
+| Path manager | Eq. 10–11 (corrected); predicted waypoint at ΔT = 0.5 s | Half-plane switching at the bisector. χ_d taken at p_pred. |
+| Path following | Eq. 12–14 **with the corrected signs** (see "Paper specification gaps") | ΔL = 30 m (paper: 12 m; see "Guidance"). |
 
 The control loop runs at the sim step (dt = 0.01 s). Gains are designed with `python-control` by successive loop closure, innermost loop first.
 
@@ -414,6 +415,36 @@ PyFly's values (Gryte's X8 model) are J_x = 1.229, J_y = 0.170, J_z = 0.881, J_x
 - **V5 criterion:** the first version compared turbulent windows (100–200 s vs 200–300 s) and failed on random variation, not drift: altitude RMS per 50 s window varies 0.6–1.3 m across windows and seeds. Drift is now judged on the deterministic run, and turbulence runs on bounds across three seeds.
 
 **Runtime and memory:** 0.28–0.54 wall-clock s per simulated second with the full autopilot (varies with machine load). PyFly's attitude history stores about 26 entries per step, about 783k entries (about 110 MB) per 300 s flight. Fine for Phase 1; it will matter for batch runs.
+
+#### Guidance (path manager and path following)
+
+- **Code:** `guidance/path_manager.py` (PathManager: half-plane switching, predicted waypoint), `guidance/path_following.py` (cross-track error, LOS course, vertical law), `guidance/guidance.py` (Guidance: waypoints + state → (χ_c, h_c, V_a,c)). `phase1/harness.py` gained `fly_guided(waypoints, ...)`, where one measurement per step feeds both guidance and autopilot.
+- **Corrections applied:** eq. 12–13 and eq. 14 signs, and the eq. 10–11 switching normal (see "Paper specification gaps").
+- **Predicted waypoint (our reading):** p_pred is on the path, V_g·ΔT (ΔT = 0.5 s) ahead of the aircraft's projection onto the current segment, measured along the polyline; χ_d is the course of the segment containing it. The paper doesn't say where p_pred is measured from.
+- **P1 unit tests:** 17 in `tests/test_guidance.py`, all passing.
+
+**First guided flights: oscillation, then a departure.** On a hand-made path with sharp 90° corners and the paper's ΔL = 12 m:
+1. The LOS loop oscillated: an undamped ±15–35 m snake after each corner. Linear analysis of L(s) = (V_g/ΔL)·T_course(s)/s gives 6° phase margin and damping 0.04 at ΔL = 12 m: LOS (V_g/ΔL = 1.25 rad/s) is faster than our course loop. A faster course loop makes it worse (unstable at ω_n = 0.7), because the lag comes from the roll loop, which the airframe limits.
+2. The snake demanded full −42° → +42° bank reversals, which drove sideslip to 60° on this airframe.
+3. The pitch loop then saturated the elevator at +35°. Elevator and aileron share the elevons, so this left zero aileron authority.
+4. The aircraft stalled and departed: α above 100°, airspeed 5 m/s, bank −85°.
+
+**Fixes (all three applied):**
+| Fix | Value | Why |
+|---|---|---|
+| LOS distance | **ΔL = 30 m** (paper 12 m) | 43° phase margin (40 m: 53°). Deviates from the paper. The paper hand-tuned these parameters for its own aircraft, which evidently responds faster laterally than PyFly's X8. |
+| Roll-command rate limit | 45°/s on the course loop's output (`PHI_RATE_MAX`) | Full reversals are the worst case for sideslip (P2). Placed in the course loop, not the roll loop, so P2 still measures the roll loop itself. The course integrator holds while the output is rate-limited towards the error. |
+| Aileron reserve | Elevator limited to [−20°, +25°], so ≥ 10° of aileron always remains (`AILERON_RESERVE`) | A saturated pitch loop can no longer remove roll authority. |
+
+**After the fixes**, on the same sharp-cornered path: no loss of control (peak bank 44.9°, α 8.0°, sideslip about 20°, altitude always in HOLD). Recovery after a corner is a damped oscillation (35 → 7 → 6 → 2 m over about 15 s). Cross-track error is still large on this path: 13–15 m RMS, with peaks of 37–43 m, dominated by the sharp corners. At 42° of bank the minimum turn radius is about 25 m, and the rate limit, the lag and the course loop's overshoot add to it, so each 90° corner overshoots by about 35 m. The paper's planner rounds its turns, so the Fig. 7 path (P6) is the real test.
+
+**Effect on earlier checks** (`run_all.py` after the fixes: every check still passes; P5 unchanged):
+- **P2:** only the 45° step and the reversal changed (they had used elevator beyond the new limits). Reversal sideslip fell from 48° to 42.5°.
+- **P3:** the rate limit cuts peak sideslip from about 28° to 20° on large steps, and overshoot on 30° steps from 22% to 18%, at the cost of 0.5–0.7 s slower settling.
+- **P4:** small shifts in the 45° bank and +5 m runs.
+- **Integration checks:** reversal bank peaks at 44.8° (was 45.3–45.5°, so the margin is no longer thin); V1 turns settle in about 8.0 s.
+
+The P2–P4 table rows above give the pre-fix numbers.
 
 #### Running everything
 
