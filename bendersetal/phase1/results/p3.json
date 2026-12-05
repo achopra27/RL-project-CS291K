@@ -1,0 +1,115 @@
+{
+  "id": "P3",
+  "name": "Course loop",
+  "status": "PASS",
+  "criteria": {
+    "settle_band_pct": 5,
+    "max_bank_deg": 45.5,
+    "separation_range": [
+      5,
+      10
+    ]
+  },
+  "checks": {
+    "step_+90": true,
+    "step_-90": true,
+    "separation_5_to_10": true
+  },
+  "gains": {
+    "kp": 0.64,
+    "ki": 0.1024
+  },
+  "linear": {
+    "roll_bandwidth_rad_s": 3.166,
+    "course_omega_n": 0.32,
+    "separation_ratio": 9.89,
+    "gain_margin_db": 18.5,
+    "phase_margin_deg": 60.3,
+    "crossover_rad_s": 0.691,
+    "course_bandwidth_rad_s": 1.215,
+    "step_rise_s": 1.58,
+    "step_overshoot_pct": 15.7
+  },
+  "metrics": {
+    "step_+90": {
+      "rise_time_s": 2.63,
+      "overshoot_pct": 8.8,
+      "settling_time_s": 8.74,
+      "steady_state_error_deg": -0.0,
+      "max_abs_roll_deg": 43.9,
+      "max_abs_beta_deg": 29.0,
+      "max_altitude_deviation_m": 2.4,
+      "terminated": null
+    },
+    "step_-90": {
+      "rise_time_s": 2.59,
+      "overshoot_pct": 8.8,
+      "settling_time_s": 8.6,
+      "steady_state_error_deg": 0.0,
+      "max_abs_roll_deg": 44.2,
+      "max_abs_beta_deg": 29.1,
+      "max_altitude_deviation_m": 2.5,
+      "terminated": null
+    },
+    "step_+30": {
+      "rise_time_s": 1.97,
+      "overshoot_pct": 22.0,
+      "settling_time_s": 12.37,
+      "steady_state_error_deg": -0.0,
+      "max_abs_roll_deg": 26.2,
+      "max_abs_beta_deg": 19.4,
+      "max_altitude_deviation_m": 0.5,
+      "terminated": null
+    },
+    "step_-30": {
+      "rise_time_s": 1.96,
+      "overshoot_pct": 21.8,
+      "settling_time_s": 12.34,
+      "steady_state_error_deg": 0.0,
+      "max_abs_roll_deg": 26.2,
+      "max_abs_beta_deg": 19.4,
+      "max_altitude_deviation_m": 0.5,
+      "terminated": null
+    },
+    "step_+150": {
+      "rise_time_s": 3.84,
+      "overshoot_pct": 5.4,
+      "settling_time_s": 8.28,
+      "steady_state_error_deg": -0.0,
+      "max_abs_roll_deg": 48.6,
+      "max_abs_beta_deg": 29.0,
+      "max_altitude_deviation_m": 2.9,
+      "terminated": null
+    },
+    "wind_step_+90_eq16": {
+      "rise_time_s": 2.19,
+      "overshoot_pct": 17.9,
+      "settling_time_s": 12.28,
+      "steady_state_error_deg": -0.0,
+      "max_abs_roll_deg": 42.4,
+      "max_abs_beta_deg": 29.1,
+      "max_altitude_deviation_m": 1.9,
+      "terminated": null
+    },
+    "wind_step_+90_eq17": {
+      "rise_time_s": 2.28,
+      "overshoot_pct": 18.6,
+      "settling_time_s": 13.02,
+      "steady_state_error_deg": -0.0,
+      "max_abs_roll_deg": 42.3,
+      "max_abs_beta_deg": 30.3,
+      "max_altitude_deviation_m": 1.6,
+      "terminated": null
+    }
+  },
+  "notes": [
+    "Gains kp = 0.640 1/s, ki = 0.1024 1/s^2 (omega_n = 0.32, zeta = 1.0); roll bandwidth 3.17 rad/s, separation 9.89x.",
+    "Linear margins: GM 18.5 dB, PM 60.3 deg.",
+    "90 deg step: rise 2.63 s, overshoot 8.8%, settles in 8.74 s, peak bank 43.9 deg (phi_c saturates).",
+    "30 deg step: overshoot 22.0%, settles in 12.37 s. Eq. 15 is a plain PI on course; its zero (ki/kp) causes the overshoot and the slow tail. Kept as the paper writes it.",
+    "In 5 m/s wind, 90 deg step: eq. 16 overshoot 17.9%, settles 12.28 s; eq. 17 overshoot 18.6%, settles 13.02 s."
+  ],
+  "figures": [
+    "p3_course_loop.png"
+  ]
+}

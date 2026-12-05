@@ -30,7 +30,7 @@ sys.path.insert(0, str(HERE.parent / "phase0"))  # trim, initial states, logging
 from common import full_trim, run, to_jsonable, trim_state  # noqa: E402
 from t4_inner_loop_steps import step_metrics  # noqa: E402
 from sim import PaperPyFly  # noqa: E402
-from autopilot import InnerLoops, design_roll_gains, roll_plant  # noqa: E402
+from autopilot import InnerLoops, design_roll_gains, roll_closed_loop_tf, roll_plant  # noqa: E402
 from autopilot.inner_loops import BUNDLED_ROLL_GAINS, ROLL_CMD_TAU  # noqa: E402
 
 RESULTS = HERE / "results"
@@ -81,17 +81,11 @@ def summarize(log, t_step, y0_deg, ref_deg):
 
 def linear_prediction(gains, a1, a2, tau):
     """Closed-loop step of the Beard roll model with the PID and the command lag."""
-    s = ct.tf("s")
-    plant = a2 / (s * (s + a1))
-    pid_pi = gains.kp + gains.ki / s
-    inner = ct.feedback(plant, gains.kd * s)          # rate feedback on p ~ phi_dot
-    loop = ct.feedback(pid_pi * inner, 1)
-    if tau > 0:
-        loop = loop / (tau * s + 1)
+    loop = roll_closed_loop_tf(gains, a1, a2, tau)
     t = np.linspace(0, 6, 3001)
     resp = ct.step_response(loop, t)
     t, y = np.asarray(resp.time), np.asarray(resp.outputs, dtype=float).squeeze()
-    poles = np.sort_complex(ct.poles(ct.feedback(pid_pi * inner, 1)))
+    poles = np.sort_complex(ct.poles(roll_closed_loop_tf(gains, a1, a2, 0.0)))  # without the lag
     t10, t90 = t[np.argmax(y >= 0.1)], t[np.argmax(y >= 0.9)]
     return {"rise_time_s": round(float(t90 - t10), 3), "overshoot_pct": round(100 * max(0.0, float(y.max()) - 1), 1),
             "closed_loop_poles": [complex(round(p.real, 2), round(p.imag, 2)) for p in poles]}

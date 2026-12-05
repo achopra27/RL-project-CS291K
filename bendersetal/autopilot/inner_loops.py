@@ -85,6 +85,23 @@ def design_roll_gains(params, Va=15.0, rho=1.225, pole=ROLL_POLE, kd=ROLL_KD, in
     return LoopGains(kp=kp, ki=ki, kd=kd), (a1, a2)
 
 
+def roll_closed_loop_tf(gains, a1, a2, roll_cmd_tau=ROLL_CMD_TAU):
+    """Linear phi/phi_c of the roll loop: PI on the error, rate damping kd*p, command lag.
+
+    Omits the dutch roll, so it underestimates overshoot (PLAN.md, "Phase 1 results").
+    Returns a python-control TransferFunction.
+    """
+    import control as ct
+
+    s = ct.tf("s")
+    plant = a2 / (s * (s + a1))
+    inner = ct.feedback(plant, gains.kd * s)
+    loop = ct.feedback((gains.kp + gains.ki / s) * inner, 1)
+    if roll_cmd_tau > 0:
+        loop = loop / (roll_cmd_tau * s + 1)
+    return ct.minreal(loop, verbose=False)
+
+
 class _PID:
     """PID with feed-forward, output limits and conditional-integration anti-windup.
 

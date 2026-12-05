@@ -321,7 +321,7 @@ The control loop runs at the sim step (dt = 0.01 s). Gains are designed with `py
 |---|---|---|
 | P1 | Unit tests (`pytest`) | LOS: an aircraft right of the path gets a left correction. Vertical: a climbing segment commands rising h_c. Path manager switches at the half-plane. Angle wrapping never turns the long way. Eq. 16 equals eq. 17 when ζ = 0. |
 | P2 | Roll loop | Rise time ≤ about 0.5 s; steady-state error < 0.5° on a 30° step. |
-| P3 | Course loop | A 90° step settles without overshooting the φ limit. Course bandwidth is 5–10× below roll. |
+| P3 | Course loop | A 90° step settles without overshooting the φ limit. Course bandwidth is 5–10× below roll, measured as roll closed-loop bandwidth / course ω_n (Beard ch. 6). The course loop's own −3 dB bandwidth isn't used: eq. 15's PI zero gives it a resonance peak that inflates it. |
 | P4 | Altitude and airspeed | +30 m step: no stall, θ and throttle within limits. Level hold within ±1 m and ±0.5 m/s. |
 | P5 | Crosswind straight | Steady crab angle matches asin(W⊥ / Va) within about 1° (T3 sideslip contributes some error). |
 | P6 | Fig. 7 path, calm air | Completes the path; RMS e_py under about 2 m. |
@@ -334,6 +334,7 @@ The control loop runs at the sim step (dt = 0.01 s). Gains are designed with `py
 | Check | Status | Result |
 |---|---|---|
 | P2 Roll loop | PASS | ±30° steps: rise 0.45 s, overshoot ~10%, steady-state error < 0.02°, settling ~2.9 s. 45° step: rise 0.49 s. Roll held to 0.5–0.7° RMS in Dryden turbulence (W20 = 8 m/s). Bundled loop for comparison: rise 2.36 s, 1.3° steady-state error. Run with `.venv/bin/python bendersetal/phase1/p2_roll_loop.py` (about 1 min); results in `phase1/results/p2.json` and `p2_roll_loop.png`. |
+| P3 Course loop | PASS | ±90° steps: rise 2.6 s, overshoot 8.8%, settle 8.7 s, peak bank 44° (φ_c saturates). Separation 9.9× (roll bandwidth 3.17 rad/s, course ω_n 0.32). Linear margins: GM 18.5 dB, PM 60°. 30° steps overshoot 22% and settle in 12 s. Run with `.venv/bin/python bendersetal/phase1/p3_course_loop.py` (about 2 min); results in `phase1/results/p3.json` and `p3_course_loop.png`. |
 
 #### Finding: PyFly's X8 inertia tensor is not physically realisable
 
@@ -352,6 +353,18 @@ PyFly's values (Gryte's X8 model) are J_x = 1.229, J_y = 0.170, J_z = 0.881, J_x
 - **Linear model vs sim:** the 2nd-order model predicts a 0.63 s rise and 6% overshoot; the sim gives 0.45 s and 11%. The gap is the dutch roll, which the model omits.
 
 **For the course loop:** the 0.3 s roll-command lag sits inside the course loop, so include it in the course design. Rate-limit or smooth φ_c, since large rapid reversals produce the worst sideslip.
+
+#### Course loop design
+
+- **Structure:** eq. 15 exactly as the paper writes it (PI on the wrapped course error → commanded course rate), then eq. 16 (crab compensation, ζ = χ − ψ from true yaw) or eq. 17, saturated at φ_c = ±45°. Course χ and ground speed V_g come from the NED ground velocity. Anti-windup: conditional integration while φ_c is saturated. cos ζ is floored at 0.5 to guard eq. 16 against large crab angles.
+- **Why the gains don't depend on V_g or wind:** with χ̇ ≈ (g/V_g)·φ, the V_g in eq. 16/17 cancels, so the linear loop is L(s) = (k_p + k_i/s)·T_roll(s)/s. With an ideal roll loop the closed loop is s² + k_p s + k_i, so k_p = 2ζω_n and k_i = ω_n².
+- **Chosen gains:** ω_n = 0.32 rad/s, ζ = 1, giving k_p = 0.64 1/s and k_i = 0.1024 1/s². The roll loop's closed-loop bandwidth is only 3.17 rad/s (the 0.3 s command lag and a slow integrator pole at −0.7 rad/s limit it), so 0.32 rad/s gives about 10× separation. Above about ω_n = 0.3, the bank overshoots the 45° limit on saturated turns.
+- **Behaviour to expect:**
+  - Small course changes overshoot about 20% with a slow tail (12 s to settle 30°). This comes from the PI zero at k_i/k_p = 0.16 rad/s and is inherent to eq. 15. In path following, χ_c changes continuously and the LOS geometry adds its own lowpass, so steps overstate it; P6/P7 will show whether retuning is needed.
+  - Long saturated turns overshoot the bank limit: the 150° step reaches 48.6° of bank. If this matters in P6/P7, cap φ_c a few degrees below 45°.
+  - Every roll-in briefly stalls the course at about +22° while sideslip swings from −14° to +29°: the dutch roll from P2, now visible in course.
+  - In 5 m/s wind, a single 90° step shows little difference between eq. 16 and eq. 17 (overshoot 17.9% vs 18.6%). The crab-angle comparison belongs to P7.
+- **Code:** `autopilot/course_loop.py` (CourseLoop, gain design, open-loop model), `autopilot/signals.py` (course, ground speed, altitude rate from PyFly state), `phase1/harness.py` (course-step flights with a test-only altitude hold, shared with P5).
 
 ## Open decisions
 
