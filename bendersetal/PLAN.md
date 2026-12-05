@@ -476,6 +476,40 @@ P6 and P7 PASS (`.venv/bin/python bendersetal/phase1/p6_p7_fig7.py`, about 5 min
 
 `.venv/bin/python bendersetal/phase1/run_all.py` (about 30 min) runs the unit tests and every phase-1 check in fresh processes, then compares each regenerated `results/*.json` with the version committed at HEAD. On the last run, check_sim, P2, P4 and P5 reproduced their committed results exactly; P3 differed only through the 42° cap, and a second P3 run was byte-identical.
 
+## Phase 2: planning with known wind
+
+### Scope
+The paper's level-flight (Fig. 7) and climbing (Fig. 9–12) scenarios are fixed corner sequences without obstacles. The planner's job there is to make a route flyable in a given wind: wind-aware turns, envelope-limited climbs, and extra loops when a climb doesn't fit. The roadmap and A* search ([4]) are deferred to the obstacle scenario (Phase 4), as PLAN.md recommended.
+
+### Planner core (`planner/`, built)
+- **Envelope** (`planner/envelope.py`): [4] eq. 4–6 with Table I's airframe, but PyFly's measured power (η·P_max = 194.6 W at 15 m/s, T2) and C_L,max (0.895). This reproduces PyFly's climb limit: γ_max = 20.2° at full power (T2 measured 20.27°); Table I's 240 W would give 26°. Planning uses 85% power (S&P plan with a safe subset): γ_max 16.6° straight, 15.8° at the 40° planning bank (4.1 m/s climb). Idle glide γ_min = −2.9°.
+- **Turns in wind** (`planner/trochoid.py`): closed-form trochoids (S&P eq. 12–13), heading for a desired course (wind triangle), ground speed on a course.
+- **Route planner** (`planner/route.py`, `plan(corners, wind)`):
+  - At each corner, a constant-bank (40°) turn in the wind, placed by [5]'s straight-curve-straight solution: a·x_in + b·x_out = Q (turn displacement), feasible if a, b ≥ 0 and turns don't overlap on a leg.
+  - Vertical: each leg's altitude change happens in its time window (end of the turn starting the leg to end of the turn ending it). Climbs start at the window's beginning, descents finish at its end (S&P). Vertical speed held at V_a·sin γ_max with smooth ramps (cubic smoothstep in w, 0.5 m/s²; Benders uses a quartic).
+  - Loop insertion: if a leg's climb doesn't fit, the turn ending the leg gets an extra 360° (Fig. 11–12). The paper's search finds this; here it's a rule.
+  - Output: waypoints resampled to < 5 m with the planned time at each (t_est).
+- **Known simplifications:** γ_max at the planning bank is used for whole legs (conservative on straights); V_a,xy = V_a during climbs (cos 15.8° = 0.96); no turn-straight-turn fallback for (anti)parallel legs (raises an error); descents limited to the idle glide.
+- **Tests:** 24 in `tests/test_planner.py`, covering the envelope calibration, trochoids vs numerical integration, wind triangle, corner-turn placement, climb/descent alignment, loop insertion and spacing. (One full-suite run showed a single failure in a parametrised corner-turn case that didn't reproduce in five further runs; noted in case it recurs.)
+
+### Paper targets (Tables III–IV)
+| Scenario | t_est | t_sim | RMS e_py | Max e_py |
+|---|---|---|---|---|
+| Level, Part A (planned without wind) | 94 s | 105 s (+11%) | 5 m | 19.6 m |
+| Level, Part B (planned with wind)* | 93 s | 96 s (+3%) | 1.43 m | 7.9 m |
+| Climb Fig. 9 (planned headwind): no wind | 45 s | 28 s | 1.2 m | 2 m |
+| Climb Fig. 9: headwind* | 45 s | 46 s | 1.3 m | 2.5 m |
+| Climb Fig. 9: tailwind | 45 s | 21 s | 2.2 m | 6.3 m |
+| Climb Fig. 11 (planned tailwind, extra loop): no wind | 62 s | 64 s | 4.7 m | 21.8 m |
+| Climb Fig. 11: headwind | 62 s | 85 s | 8.3 m | 38.5 m |
+| Climb Fig. 11: tailwind* | 62 s | 59 s | 3.2 m | 11.5 m |
+
+\* wind in planning and simulation match. Climbing scenario winds: 6 m/s, headwind ψ_w = 180° (from north), tailwind ψ_w = 0°. Expect our absolute errors to be higher (our guidance tracks at about 3.7 m RMS even in calm; see P6), so compare the pattern: matching wind gives the lowest errors and t_est closest to t_sim.
+
+### Next steps
+1. Re-plan the Fig. 7 route with the planner (Part A without wind, Part B with 5 m/s), replacing the figure-read fillets; fly it in 5 m/s wind; compare t_est vs t_sim and e_py per part.
+2. Read the climbing route off Fig. 10/12 and the altitudes off Fig. 9/11; plan for headwind and tailwind; fly each plan in no wind, headwind and tailwind (the Table III–IV grid).
+
 ## Open decisions
 
 - **Implementation route:** Route D, hybrid (chosen; see above).
