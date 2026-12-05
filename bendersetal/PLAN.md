@@ -1,0 +1,303 @@
+# Reproducing Benders et al. (2018) with PyFly — Plan
+
+
+
+# My notes
+- "We assume the UAV to be controlled by an autopilot which controls course angle χ, altitude h, and airspeed Va by adjusting the control surfaces (elevons elevator and aileron) and the thrust (throttle)."
+- Skywalker X8 has no tail or rudder.
+
+
+
+Paper: *Adaptive Path Planning for Unmanned Aircraft Using In-flight Wind Velocity Estimation* (Benders, Wenz, Johansen, 2018).
+
+## Summary
+
+PyFly can reproduce the **aircraft and its environment** in this paper, but it contains **none of the paper's guidance and control system**. Steady wind is modelled correctly. Turbulence is broken in the current code. Everything above the actuator level has to be built: the autopilot outer loops, path following, the path manager, the path planner, the wind estimator, sensors and metrics.
+
+The plant is the hard part to get right, and it matches the paper closely. PyFly's X8 parameter file comes from Kristoffer Gryte's X8 model, and the paper thanks him for building its simulator. The mass (3.364 kg), wing area (0.75 m²), aspect ratio (5.88) and CD0 (0.0102) all match Table I.
+
+## Findings so far
+
+From `phase0/check_wind.py` (30° bank, 2° pitch, 15 m/s, wind `[5, 0, 0]`, 120 s):
+
+- **Steady wind is correct.** The trochoid drifts about 580 m north in 120 s, which matches the 5 m/s wind.
+- **Altitude drops steadily, and the log ends at `position_d = +1.07`, which is below the ground.** The bundled PID only controls pitch angle, so a 2° pitch at 30° bank can't hold altitude. Nothing ends the run at ground level either.
+- **Roll settles at 28.4° instead of the commanded 30°**, because the roll integral gain is 0 ([pid_controller.py:10](../external/pyfly/pyfly/pid_controller.py#L10)).
+
+From quick diagnostics (no files changed):
+
+- **Turbulence is effectively broken.** [pyfly.py:648](../external/pyfly/pyfly/pyfly.py#L648) passes its arguments to `DrydenGustModel` ([dryden.py:45](../external/pyfly/pyfly/dryden.py#L45)) in the wrong order. The model ends up with `dt=300`, wingspan 0.01 m and altitude 2.1 m. At "severe", the measured σ_u is about 0.29 m/s; it should be about 3 m/s. The model also fixes airspeed at 25 m/s, but the paper flies at 15 m/s.
+- **The logged `wind_*` states mix frames.** They are the steady wind (NED) plus the turbulence (body axes) added component by component (corrected by T6; an earlier note here said they held only the steady wind). Log the NED total wind = steady + R_nb · turbulence for Fig. 8 and Fig. 14.
+
+**Wind direction convention:** the paper's ψw is the direction the wind blows towards. "ψw = 180°, wind from north" is `wind=[-5, 0, 0]` in PyFly. `[5, 0, 0]` is a southerly wind.
+
+## Phase 0: remaining tests on PyFly as-is
+
+| # | Test | Pass criterion / why it matters |
+|---|---|---|
+| T1 | **Wind kinematics.** Repeat the drift test for wind from N, E, S and W, plus a nonzero `wind_d`. Check that ground velocity = airspeed vector + wind. | Drift within about 1% of the wind in every direction. Confirms the frame conventions the planner will depend on. |
+| T2 | **Trim and flight envelope at Va = 15 m/s.** Find level trim (throttle, α, θ), the steepest steady climb at full throttle, the stall α, and the sustained turn at 45° bank. | Compare with Table I. A rough estimate puts full-throttle thrust power in PyFly at 15 m/s at about 195 W, against 240 W for Pmax·η in Table I. If that holds, a planner using Table I would plan climbs PyFly can't fly. Use the measured γ_max in the planner. |
+| T3 | **Coordinated turns.** At φ = 30° and 45°, compare turn rate with g·tanφ/Va and check sideslip β. | Eq. 16 assumes coordinated turns, and the X8 has no rudder. Large β means crab-angle compensation won't behave as in the paper. |
+| T4 | **Inner-loop step responses** for roll, pitch and airspeed. | Gives the bandwidth limits for setting the course and altitude loop gains (successive loop closure, Beard & McLain ch. 6). |
+| T5 | **Available signals.** Check whether course χ, NED ground velocity vg, rotation matrix Rbn and specific force fz can be derived from PyFly state. | The first three can be computed from attitude and body velocity. **fz is not exposed**: `_forces` ([pyfly.py:1170](../external/pyfly/pyfly/pyfly.py#L1170)) adds gravity into `f`. The estimator needs fz, so a hook is required. |
+| T6 | **Turbulence.** Re-measure σ_u, σ_v, σ_w against MIL-F-8785C values once fixed. | PyFly's "light" preset (W20 = 7.7 m/s) is close to the paper's 8 m/s ground wind. |
+| T7 | **Determinism and speed.** Same seed gives the same trajectory; measure wall time per simulated second. | Scenarios last 100–200 s, which is 10k–20k `solve_ivp` calls each. |
+
+**Go/no-go:** if T1–T3 pass, keep PyFly as the plant. If T3 shows large sideslip in turns, expect the crab-angle results (Fig. 5–6) to differ, and note it.
+
+### Phase 0 results
+
+Run with `.venv/bin/python bendersetal/phase0/run_all.py` (about 4 min). Full report: [phase0/results/phase0_report.md](phase0/results/phase0_report.md).
+
+**Go/no-go: GO (with caveat).** PyFly is a valid plant for the X8 in steady wind, but its turns are not coordinated.
+
+| Test | Status | Result |
+|---|---|---|
+| T1 Wind kinematics | PASS | Same air-relative manoeuvre with and without wind: positions differ by exactly w·t (error < 1 mm) for wind from N, E, S, W and with a downdraft. |
+| T2 Trim and envelope | WARN | Level trim at 15 m/s: α 3.24°, throttle 0.231; holds open-loop with no drift. Airframe matches Table I (except Oswald e: 0.99 vs 0.9). **γ_max 20.3° vs 26.0° for the Table I model** (PyFly gives 195 W at full throttle vs 240 W). **CL_max 0.895 vs 1.0987**, stall at α = 12.7°. |
+| T3 Coordinated turns | FAIL | Steady sideslip 1.8° / 3.9° / 6.6° at 15° / 30° / 45° bank (up to 19.5° while rolling in); turn rate 6–8% below g·tanφ/Va. Altitude held, throttle not saturated at 45°. |
+| T4 Inner loops (bundled PID) | PASS | Roll rise 2.4 s, settles 1.4° short of a 30° step (k_i_phi = 0). Pitch rise 0.18 s. Airspeed rise 1.0 s. **The roll loop is too slow** for the paper's 0.5 s look-ahead and 12 m LOS distance. |
+| T5 Signals | PASS | v_g, χ, R_bn and Va are derivable from public state, matching independent references to near machine precision. f_z needs the private `PyFly._forces`. |
+| T6 Turbulence | FAIL | As shipped: σ is 2–9% of MIL-F-8785C and the gusts are white noise (τ_u = 0.01 s vs 17.5 s), identical for all intensities. With the intended arguments the same class gives σ within 3% and τ_u = 18.7 s. |
+| T7 Determinism and speed | WARN | Bit-identical with the same seed. About 0.5 wall-clock s per simulated s (about 110 s for a 200 s scenario). Pitfalls: `seed()` without an argument fails, no ground check, attitude history grows about 26× faster than the step count. |
+
+**Changes this makes to the plan:**
+- **Planner envelope:** use γ_max and CL_max measured in PyFly (T2), not Table I. Otherwise climbs will be planned steeper than the aircraft can fly.
+- **Phase 1 autopilot:** retune the roll loop (faster, with an integrator) before closing the course loop. Expect the eq. 16–17 conversion to carry a 6–8% turn-rate model error, which the course integrator has to absorb.
+- **Phase 1 sim wrapper — done:** construct `DrydenGustModel(dt, b, h, V_a)` correctly with W20 as a parameter; record f_z after each step; log the NED total wind; stop the run at ground level. See the next section.
+- **Reproduction caveat:** the crab-angle comparison (Fig. 5–6) may differ from the paper because of the sideslip in turns.
+
+## What has to be built (paper section → work)
+
+| Component | Paper | In PyFly | Work needed |
+|---|---|---|---|
+| 6DOF X8 model | Beard ch. 2–4 with Gryte coefficients | ✅ (adds stall terms) | None |
+| Steady wind | Constant, NED | ✅ | None |
+| Dryden turbulence | Driven by wind 6 m above ground | ❌ broken | Fix the argument order; make airspeed, altitude and W20 settable |
+| Sensors | vg noise 1e-4, Va 1e-3, fz 1e-3; attitude noise-free | ❌ | Measurement layer; expose fz |
+| Autopilot | Course PI → roll command (eq. 15–17) with crab compensation, φ ≤ 45°; altitude → pitch; airspeed → throttle; state machine | Roll, pitch and airspeed loops only | Course loop (both eq. 16 and eq. 17 variants), altitude loop, roll limit, climb/hold state machine |
+| Path manager | Half-plane waypoint switching (eq. 10–11), look-ahead ΔT = 0.5 s | ❌ | Build |
+| Path following | LOS (eq. 12–13, ΔL = 12 m), vertical law (eq. 14) | ❌ | Build |
+| Path planner | Free-space roadmap + A*, trochoidal climbing turns in wind (eq. 1–3), 4th-order γ transitions, envelope check, shortcutting, discretised to < 5 m | ❌ (DLR's planner isn't public) | Build a simplified version (below) |
+| Wind estimator | MHE combining kinematic, lift and Dryden models (Wenz & Johansen) | ❌ | Build, in stages (below) |
+| Obstacles | Static polygons with safety margin S | ❌ | Polygon prisms on the planner side; the sim only needs a "margin violated" metric |
+| Metrics | RMS/max e_py, t_est vs t_sim, lateral wind tolerance (eq. 20) | ❌ | Build |
+
+### Keeping fidelity proportionate
+
+- **Planner.** Scenarios 1–2 need no obstacles. A wind-aware trochoidal waypoint planner is enough: turn radius limited by bank angle in the worst-case wind direction, and γ limited by the T2 envelope. Add a roadmap with A* and obstacle margins only for scenario 3. The paper doesn't give obstacle or waypoint coordinates, so compare **trends and ratios** (Tables III–IV), not exact numbers.
+- **Estimator.** Three stages: (a) an **oracle**, the true wind with a delay and filter, to build and debug re-planning; (b) an **EKF** on the same kinematic, lift and Dryden models, following [26]; (c) a full MHE, following the journal version of [25], only if Fig. 8 needs to match closely. The paper's central claim (re-planning with the right wind lowers e_py) can be tested with (a) or (b).
+
+## Paper specification gaps (checked against the page images)
+
+Neither the estimator nor the planner can be rebuilt exactly from this paper alone. The control laws can, apart from two sign errors. Compare **trends and ratios**, not exact numbers, for this reason as well as the missing scenario geometry.
+
+### Control (§IV, p. 4–5): two sign errors as printed
+
+| Eq. | Problem | Fix |
+|---|---|---|
+| 12–13 (LOS) | The paper defines e = p_A − p, the opposite of Beard's convention. Combined with the minus sign in eq. 12, this steers away from the path: on a north path (χ_p = 0) with the aircraft 10 m east, e_py = −10 and χ_c = atan(+10/12) ≈ +40°, further east. | Use Beard ch. 10: e_py from p − r, with χ_c = χ_d − atan(e_py / ΔL). |
+| 14 (vertical) | On a climbing segment q_d < 0, so the "+" term commands h_c *below* p_A, decreasing further along the segment. | h_c = −p_A,d **−** √(s_n² + s_e²) · q_d / √(q_n² + q_e²). |
+
+Unit-test both: an aircraft right of the path gets a left correction, and a climbing segment commands rising h_c.
+
+Also from §IV–V:
+- **Not given:** gains (only "select as in [3, ch. 6.3.2]"), the inner loops, and the flight-stage state machine. All come from Beard ch. 6.
+- **Eq. 16 needs heading ψ** for ζ = χ − ψ. Use true yaw from PyFly.
+- **Sensor noise is fully specified:** variance 1e-4 for v_g, 1e-3 for Va, 1e-3 for f_z; attitude noise-free.
+
+### Wind velocity estimator (§III-C, eq. 4–9): models given, estimator not
+
+**Given:** the lift model (eq. 4), the kinematic model using only the u and w body components (eq. 5–6, implicitly β = 0), the α and air-velocity relations (eq. 7–8), the discrete Dryden model (eq. 9), and the estimated quantities (v_s, v_t, C_L0, C_Lα, pitot scale factor).
+
+**Missing:**
+- Everything that defines the MHE: horizon length, sample time, cost function and weights, arrival cost, constraints, solver, initial guesses.
+- K in eq. 4 is only "a constant factor" (presumably ρS/2m); not stated whether it is fixed or estimated.
+- No equation includes the pitot scale factor.
+- σ and L for eq. 9 come from MIL-F-8785C [1]. Recoverable; `PaperDryden` already uses them.
+- Turbulence-intensity estimation is claimed in the contributions but never described.
+- Excitation and convergence: only "attitude changes after take-off" and convergence at about 100 s.
+
+**Needed for a faithful MHE:** Wenz & Johansen, ICUAS 2017 [25] (MHE), and Wenz, Johansen & Cristofaro, ICUAS 2016 [26]. Most gaps are now filled from the sources below.
+
+#### Estimator sources (in `refs/`, gitignored)
+
+| Source | File | Notes |
+|---|---|---|
+| [25] Wenz & Johansen, ICUAS 2017 | — | Embargoed in NTNU's repository until 2121. Not available. |
+| Wenz & Johansen, "Moving Horizon Estimation of Air Data Parameters for UAVs" (journal version of [25], accepted manuscript) | [refs/wenz_johansen_MHE_JIRS.pdf](refs/wenz_johansen_MHE_JIRS.pdf) | Superset of [25]: adds the pitot scale-factor model and outlier rejection; validated on real X8 flights. **Closest available spec for the MHE.** |
+| [26] Wenz, Johansen & Cristofaro, ICUAS 2016 (EKF) | [refs/wenz_2016_AoA_EKF.pdf](refs/wenz_2016_AoA_EKF.pdf) | Complete EKF with all Jacobians and tuning. **Spec for estimator stage (b).** |
+| Wenz PhD thesis (NTNU 2018) | — | Embargoed until 2099. |
+
+#### MHE specification (journal version)
+
+| Item | Value (equation) |
+|---|---|
+| States | x = v_t, turbulent wind in NED (eq. 16) |
+| Parameters | p = [v_s (steady wind, NED), K·C_L0, K·C_Lα, γ] (eq. 17). Only the products K·C_L0 and K·C_Lα are estimated, so K = ρ̂S/2m never needs a value. |
+| Inputs | ground velocity in body axes, attitude quaternion q_n^b, altitude h (eq. 18–19) |
+| Measurements | f_z, pitot airspeed V_a^m, u^b, w^b (eq. 26) |
+| Measurement model | f_z = −K (V_a^m)² (C_L0 + α C_Lα); V_a^m = γ V_a; u^b, w^b from the wind triangle with β ≈ 0 (eq. 9, 6, 25, 27). Rows 3–4 match Benders eq. 5–6. |
+| Process model | Dryden for v_t (eq. 11–15, 20–22); random walk for p (eq. 23) |
+| Cost | Arrival cost + measurement residuals + process noise (eq. 28); weights V = R⁻¹, W = blkdiag(Q⁻¹, W_m⁻¹)/ΔT (eq. 29–30) |
+| Discretisation | Direct collocation, d = 5 Legendre points (eq. 31–37) |
+| Window and rate | L = 6 samples at 5 Hz (1.2 s) |
+| Solver | IPOPT via CasADi; warm start by shifting the previous solution |
+| Arrival cost | UKF approximation, n_a = 24, κ = −21 (eq. 40–55) |
+| Constraints | −45° ≤ α ≤ 45° (eq. 38); −0.2 ≤ K·C_L0 ≤ 0.2, 0 ≤ K·C_Lα ≤ 2, bounds on γ (eq. 60) |
+| Outliers | Reject parameter updates more than 3σ from the arrival-cost prediction (eq. 56) |
+| Start-up | Window grows from 1 to L samples, with the initial values as arrival cost |
+| Tuning (X8) | Table II: x₀ = 0, p₀ = [0, 0, 0, 0, 0.3, 1], plus P₀, Q, R, W_m. Initial K·C_Lα from thin-airfoil theory: Sρ̂π/m. |
+
+**EKF ([26]):** state x = [v_s, v_t, C_L0, C_Lα, γ]; state equations eq. 23–24; Jacobians eq. 25–46; measurements z = [f_z, u^b] (eq. 34–35); tuning eq. 53–57. It was tuned in a **simulated X8 with a Beard-based autopilot and 6 m/s wind**, close to our setup.
+
+#### Caveats
+
+- **[25] may differ from the journal version** (for example window length or tuning). The journal version is the closest available.
+- **Dryden σ_u typo in the journal version.** Eq. 14 omits the 0.1 factor (σ_u = σ_w/(0.177 + 0.0027h)^0.4 with σ_w = 0.1·W20), making σ_u 10× too large. [26] eq. 18 has the factor but uses the constant in feet (0.000823); the journal version uses metres (0.0027). Use `PaperDryden`'s MIL-F-8785C values, not either paper's.
+- **γ bounds look wrong as printed.** Eq. 60 appears to read −0.5 ≤ γ ≤ 0.5, which contradicts γ₀ = 1. Use about 0.5 ≤ γ ≤ 1.5.
+- **Retune for our noise.** Table II's Q, R and W_m were tuned on real flight sensors. Benders' simulated noise is different (variance 1e-4 for v_g, 1e-3 for Va and f_z), so treat Table II as a starting point.
+- **Turbulence intensity is an input, not an output.** Both papers take the 6 m wind speed V_w,G as given for the Dryden σ values. Neither estimates turbulence intensity, so Benders' claim that it "can be estimated" is still unexplained.
+- **Cost.** The journal MHE ran offline from code generated to C++. In Python with CasADi and IPOPT at 5 Hz it should be manageable, but it adds to the 0.5 s per simulated second from T7.
+
+### Path planner (§III-B, eq. 1–3): kinematics given, planner not
+
+**Given:** trochoid kinematics (eq. 1–3), Table I envelope parameters, cost = flight time, A* over a free-space roadmap (quasi-random + grid sampling, cylindrical volumes), shortcutting, discretisation to < 5 m, and the margin rule S ≥ max(e_py,i) = 20 m (eq. 21).
+
+**Missing from the paper itself:** the eq. 3 polynomial's coefficients and boundary conditions, the envelope equations, roadmap details, the shortcutting algorithm, scenario geometry, and how turbulence intensity maps to margins. [4] and [5] fill most of these; see below.
+
+#### Planner sources (in `refs/`, gitignored)
+
+| Source | File | Role |
+|---|---|---|
+| [5] Benders & Schopferer, "A line-graph path planner for performance constrained fixed-wing UAVs in wind fields", ICUAS 2017 | [refs/A_line-graph_path_planner_…pdf](refs/A_line-graph_path_planner_for_performance_constrained_fixed-wing_UAVs_in_wind_fields.pdf) | Vehicle and envelope model, local SCS planner, line-graph, shortcutting |
+| [4] Benders, "Reconfigurable path planning for fixed-wing unmanned aircraft using free-space roadmaps", ICUAS 2018 | [refs/Reconfigurable_Path_Planning_…pdf](refs/Reconfigurable_Path_Planning_for_Fixed-wing_Unmanned_Aircraft_Using_Free-Space_Roadmaps.pdf) | **The planner the paper uses** ("based on the approach of [4]"): [5]'s local planner with the line-graph replaced by an implicit A* over edges, plus bank-angle smoothing |
+| Schopferer & Pfeifer, "Performance-aware flight path planning for unmanned aircraft in uniform wind fields", ICUAS 2015 (cited as [3] in both) | [refs/Performance-aware_flight_path_planning_…pdf](refs/Performance-aware_flight_path_planning_for_unmanned_aircraft_in_uniform_wind_fields.pdf) | Closed-form trochoids, the turn-straight-turn (TST) trochoid boundary-value problem (the CSC fallback), worst-case turn radius and γ in wind, horizontal/vertical superposition, starting values for roadmap parameters |
+
+#### What [4] and [5] specify
+
+**Vehicle and envelope** ([4] eq. 1–6, [5] eq. 1–7):
+- Trajectory: trochoids for turns (Benders eq. 1–2), straight flight as the special case ψ̇ = 0. Turn rate ψ̇ = g·tan φ / V_A with φ = φ_max in turns and 0 on straights. Bank changes are instantaneous, as in Dubins paths.
+- Segment durations: turns Δt = Δψ / |ψ̇|; straights Δt = s / V_K, with V_K = |V_A + V_W| the inertial speed.
+- **Eq. 3 resolved:** the quartic describes **ż (vertical ground velocity, i.e. w_g)**, not γ. [5] calls the vertical component "a fully clamped 5th degree polynomial", i.e. z(t) is quintic. [5] defers the details to Schopferer & Pfeifer, but **that paper does not use a polynomial of this order**: its vertical profile is a double integrator, z(t) = a_z t²/2 + w₀ t + z₀, with bang-bang control under w_K,min ≤ w_K ≤ w_K,max and a_z,min ≤ a_z ≤ a_z,max (S&P eq. 26–28). The quartic is Benders' own smoothing of that ramp, and its boundary conditions appear in none of the four papers. *Our reconstruction:* ż(0) = V_K sin γ₀, ż(Δt) = V_K sin γ₁, z̈(0) = z̈(Δt) = 0, and ∫ż dt = Δz. That is five conditions for the five coefficients a–e. Check |ż| and |z̈| against S&P's limits. Fallback, fully specified: S&P's bang-bang profile.
+- **Superposition** (S&P §V, eq. 43–46): plan the horizontal path first, then re-parametrise the vertical profile by the horizontal path parameter, assuming constant vertical speed and airspeed per segment. The horizontal segment must last at least as long as the altitude change (Δt'_xy ≥ Δt_z); otherwise choose a longer horizontal path. Align climbs with the **start** of a segment and descents with its **end**, to keep altitude as high as possible.
+- **Worst case in unknown wind direction** (S&P eq. 10–11): R_min = (V_A,xy + V_W,xy)² / (g tan Φ), and γ_min = arcsin(sin(γ_A,max) V_A,xy / (V_A,xy + V_W,max)).
+- **Bank margin:** S&P plan with Φ_max,plan = 40° against a controller limit of Φ_max,ctrl = 45°, leaving room for corrections. Eq. 37–42 give the extra bank needed when airspeed changes during climbs and descents. Benders holds V_A constant, so only the margin applies.
+- **Envelope check** (feasible if |n| ≤ n_max, C_L ≤ C_L,max and 0 ≤ P ≤ P_max):
+  - n = cos γ / cos φ
+  - C_L = 2W cos γ / (ρ V_A² S cos φ)
+  - ηP = ½ ρ V_A³ S C_D0 + 2W² cos² γ / (π e Λ ρ V_A S cos² φ) + W V_A sin γ
+
+  With Table I this gives γ_max from P_max·η = 240 W. PyFly delivers about 195 W (T2), so evaluate the envelope with PyFly's power, or cap γ with the T2 measurement.
+- [5] writes γ + γ_W throughout, where γ_W is a "wind corrected flight path angle" that it never defines; [4] drops it. **S&P confirm the reading:** the envelope needs the air-path inclination γ_A. The inertial flight path angle is γ = arcsin(−w_K / V_K,xy) (S&P eq. 9), and with no vertical wind w_K = w_A = −V_A sin γ_A (eq. 1–3). So sin γ_A = V_K,xy sin γ / V_A, using the **horizontal** inertial speed V_K,xy (eq. 7). [5]'s γ + γ_W is then γ_A.
+
+**Roadmap** ([4] §IV-A, [5] §IV-A):
+- Offline: sample waypoints (Hammersley quasi-random or a grid), connect nearest neighbours with directed, collision-free straight edges that keep a set safety margin, then compute a free-space cylinder at each node.
+- Edge limits: D_v ≤ tan(γ_max)·D_h, and the matching bound for γ_min ([4] eq. 7). Minimum edge length for a feasible turn: D_xy ≥ 2 R_turn / tan((π − Δχ)/2) ([5] eq. 8; [5] Fig. 2 plots it).
+- Cylinders: the biggest vertical-axis cylinder that fits around each node, with a radius-to-height ratio that depends on γ_min and γ_max.
+
+**Local SCS planner** ([5] §IV-B, [4] §IV-B1): a straight-curve-straight path from the midpoint of edge AB to the midpoint of edge BC. Write the lines as g: A + p·x_in and h: B + q·x_out, and the turn's displacement as Q = p·x_in + q·x_out (eq. 10–11), where Q comes from integrating the trochoid over the course change Δχ (eq. 2, 4). Solve for p, q > 0; this gives s₁, s₃ and the switching times t₁, t₂.
+- Collision check: x(t₁) and x(t₂) must lie inside node B's convex cylinder.
+- Envelope check with the equations above.
+- An infeasible transition gets infinite cost. Δχ = 180° can't be solved this way and near-180° turns give huge cylinders; fall back to a CSC trochoid path.
+- **CSC fallback** (S&P §IV, eq. 12–24, following Techy & Woolsey 2009): turn-straight-turn trochoids between two poses (x, y, Ψ). Closed-form trochoids (eq. 13, 17) with integration constants fixed by the start and goal poses (eq. 18–19). Find switching times T_a ∈ [0, 2π/|Ψ̇|) and T'_b where the velocity vectors match and point along the connecting straight (eq. 20–21), subject to the heading condition with full-turn index k (eq. 22). This is analytic when both turns go the same way (δ₁ = δ₂), and numeric otherwise. Turn-turn-turn paths are excluded. The candidate sets for k are in Techy & Woolsey, not in S&P.
+
+**Search** ([4] §IV-B2–3):
+- Start and goal are inserted as new edges: nodes A_new = x − ẋ_n·l and B_new = x + ẋ_n·l, connected to nearby graph nodes, with free-space cylinders computed for them.
+- A* runs over edges (edge midpoint to edge midpoint), with transition costs computed online so that wind, ρ, V_A and φ_max can change per query without rebuilding the roadmap. Cost is flight time; the heuristic is distance divided by the maximum flight speed.
+
+**Post-processing** ([4] §IV-C, [5] §IV-E):
+- Shortcuts: for each edge e_i, try to connect directly to e_{i+k} (k ≥ 2), scanning from start to end and keeping the longest valid shortcut. A shortcut needs one straight-segment collision check plus envelope checks; its turns reuse the node cylinders.
+- Bank-angle smoothing: for each turn, iteratively find the smallest φ whose turn still fits in the node's cylinder.
+- The paper then discretises the path to steps under 5 m.
+
+#### Still missing after [4] and [5]
+
+- **Quartic boundary conditions:** not in any of the four papers; S&P use a bang-bang profile instead. Use the reconstruction above, or S&P's bang-bang profile as the fully specified alternative.
+- **Vertical limits for the X8:** S&P's w_K and a_z limits are for their aircraft (PROMETHEUS: ±5 m/s). Derive ours from the T2 envelope, reduced in turns, since the available vertical acceleration falls with bank angle (S&P §V-C).
+- **The k candidate sets for the TST fallback:** in Techy & Woolsey 2009 (not obtained). Enumerating small k (for example −1, 0, 1) and keeping the fastest valid path should be enough.
+- **Numeric roadmap parameters:** sampling distance, number of neighbours, cylinder radius-to-height ratio, insertion length l, and the roadmap safety margin. [4] reports trying several sampling distances (200 m was too coarse in one scenario; 120 m in its run-time test). S&P give empirical starting values for their 4D roadmap: sample spacing d_sample = R_eff/2, neighbourhood radius R_n = 3·R_eff + d_sample, and neighbourhood height ±R_eff/2 (eq. 47–48), where R_eff is the air-path or worst-case inertial turn radius. They're a different roadmap, so treat them as starting points for tuning.
+- **Scenario geometry:** obstacle polygons and start/goal coordinates. Reconstruct them from the Benders figures.
+- **Adaptive margins:** eq. 21 sets S from the cross-track error seen in an earlier flight, not from estimated turbulence intensity. No intensity → margin mapping is given.
+
+**Consequence:** with [4] and [5], the planner is specified at the algorithm level, enough to build a faithful version. Its exact paths still depend on the numeric roadmap parameters and the reconstructed scenarios, so compare trends, not exact paths. For scenarios 1–2 (no obstacles), the simplified trochoidal planner above, using the [5] envelope check, remains sufficient.
+
+### Implementation approach: Route D (hybrid)
+
+Write the paper's control laws by hand on PyFly. Use off-the-shelf libraries only for the planner and estimator, which are the two heaviest pieces. This keeps the paper's equations and the X8 plant that phase 0 verifies. Custom work is limited to the parts where no library matches the paper.
+
+The paper builds its control stack from Beard & McLain, *Small Unmanned Aircraft* (ref. [3]). The autopilot is from ch. 6, LOS following from ch. 9, and the path manager and vertical following law from ch. 10. Use that book as the spec.
+
+**Written by hand on PyFly**
+- Autopilot: course PI → roll command (eq. 15–17), altitude → pitch, and airspeed → throttle (exists). Tune the gains with successive loop closure (`python-control`).
+- Path manager (eq. 10–11, ΔT = 0.5 s) and LOS path following (eq. 12–14, ΔL = 12 m). **Eq. 12–13 and eq. 14 have sign errors as printed**; use the corrected forms in "Paper specification gaps".
+- Reference code to port from:
+  - [byu-magicc/mavsim_public](https://github.com/byu-magicc/mavsim_public): the official course simulator; possibly partly skeleton code.
+  - [ROSplane 2.0](https://arxiv.org/pdf/2510.01041): ROS 2/C++, same architecture.
+  - Community Python versions: [PyUAVSim (luzifi)](https://github.com/luzifi/PyUAVSim), [PyUAVSim (Ruo182)](https://github.com/Ruo182/PyUAVSim), [bradygm/EE674](https://github.com/bradygm/EE674).
+- All the reference code uses the textbook's Aerosonde, so retune the gains for the X8. Check each repo's licence before copying code.
+
+**Planner (libraries + custom glue)**
+| Need | Option | Notes |
+|---|---|---|
+| Wind-aware turns (trochoids) | Write from eq. 1–3, or [castacks/trochoids](https://github.com/castacks/trochoids) | castacks plans trochoids in wind and Dubins paths in still air; it appears to be C++, with Python bindings unconfirmed. |
+| 3D Dubins airplane | [unr-arl/DubinsAirplane](https://github.com/unr-arl/DubinsAirplane) | Python (Owen, Beard & McLain); doesn't appear to handle wind. Useful reference for climbing segments. |
+| Dubins paths with wind | [hyplan](https://ryanpavlick.github.io/hyplan/api/dubins3d.html) | Python, 2D Dubins paths with optional wind; climb and trochoid support unconfirmed. |
+| Obstacles and safety margins | `shapely` | Safety margin S = `polygon.buffer(S)`. |
+| Roadmap and A* | `networkx` (or OMPL) | `networkx` is enough for a grid or quasi-random roadmap. |
+
+**Wind estimator (staged)**
+1. Oracle: true wind with a delay and low-pass filter, to build and debug re-planning.
+2. EKF on the kinematic, lift and Dryden models (eq. 4–9): `filterpy` or plain NumPy.
+3. Full MHE, only if Fig. 8 needs to match closely: [do-mpc](https://do-mpc.readthedocs.io/en/latest/mhe_example.html) (CasADi-based; its MHE can also estimate constant parameters such as C_L0 and C_Lα) or CasADi directly.
+
+**Routes considered but not chosen**
+- *A, everything hand-written:* this is Route D without the libraries. Use it as the fallback if a library doesn't fit.
+- *B, porting a whole textbook simulator:* it brings the wrong aircraft and means tying a second simulator to PyFly. Route D borrows code from these projects instead.
+- *C, [ArduPilot SITL + JSBSim](https://ardupilot.org/dev/docs/sitl-with-jsbsim.html) or PX4:* its control laws (L1, TECS) differ from the paper's, it needs a custom X8 JSBSim model, and it abandons PyFly. That's a different study, not a reproduction.
+
+### Where code changes go
+
+Keep the `external/pyfly` submodule unchanged. Fix turbulence and add the fz hook in a subclass or wrapper under `bendersetal/`, so it's clear exactly what was changed in PyFly.
+
+### Sim wrapper (implemented): `bendersetal/sim/`
+
+`PaperPyFly` ([sim/pyfly_paper.py](sim/pyfly_paper.py)) subclasses PyFly and keeps its API. Use it in place of `PyFly` from phase 1 on:
+
+```python
+from sim import PaperPyFly
+sim = PaperPyFly(config_kw={"turbulence": True, "turbulence_W20": 8.0})  # paper's turbulence
+```
+
+| Change | How |
+|---|---|
+| Dryden turbulence | Built with the right arguments. New config keys: `turbulence_W20` (m/s; overrides the intensity preset), `turbulence_altitude` (default 100 m), `turbulence_airspeed` (default 15 m/s). |
+| Turbulence continuity | Found while implementing: PyFly's chunked generation jumped by up to about 2 m/s every 3 s chunk. The shaping filters are now discretised once and run with their state carried between chunks, so chunked output equals single-call output exactly. |
+| Specific force f_z | `sim.specific_force` (body axes, m/s²) after every step, plus `sim.specific_force_history`. |
+| NED wind logging | `wind_n/e/d` and `sim.wind_ned` = steady + R_nb · turbulence. The steady wind is never mutated. |
+| Ground check | The step fails with `{"termination": "ground"}` below `ground_altitude` (config key, default 0 m). |
+
+Verified by `.venv/bin/python bendersetal/phase1/check_sim.py` (about 20 s, all pass; results in `phase1/results/`):
+- Turbulence σ is 0.99–1.09× MIL-F-8785C for all presets and W20 = 8 m/s.
+- Chunked output is identical to single-call output.
+- Calm-air flight is bit-identical to stock PyFly.
+- f_z matches a finite-difference reference to 6e-5 m/s² RMS.
+- Logged wind equals steady + R_nb · turbulence to 1e-14.
+- A dive stops at ground level.
+
+Not changed (T7 pitfalls, outside the plan's scope): `seed()` still needs an int, and the attitude history still grows with every ODE evaluation.
+
+## Phases
+
+1. **Phase 0:** tests T1–T7 above, then the go/no-go decision.
+2. **Phase 1, closed-loop flight:** sim fixes, sensors, autopilot, path manager and LOS following on a hand-made triangle using true wind. Reproduce the crab-angle comparison (Fig. 5).
+3. **Phase 2, planning with known wind:** the trochoidal planner, then the level-flight and climbing scenarios (Fig. 7, 9–12; the matching-wind rows of Tables III–IV).
+4. **Phase 3, closing the loop:** estimator (oracle first, then EKF) and re-planning at point B (Fig. 7–8, the before/after e_py result).
+5. **Phase 4, turbulence and obstacles:** the fixed Dryden model with 10 m/s wind, safety margins of 10 m and 30 m, and the eq. 20 tolerance plot (Fig. 13–16).
+
+## Open decisions
+
+- **Implementation route:** Route D, hybrid (chosen; see above).
+- **Estimator fidelity:** oracle → EKF (recommended start) vs. full MHE. Both are now specified well enough to build: the EKF from [26], the MHE from the journal version of [25] (see "Estimator sources").
+- **Planner fidelity:** trochoidal waypoints, adding a roadmap only for the obstacle scenario (recommended) vs. a full free-space roadmap throughout. [4] and [5] now specify the roadmap at the algorithm level (see "Planner sources"); its numeric parameters are still ours to choose.
+- **Trochoids:** write from eq. 1–3 vs. wrap castacks/trochoids. Decide after checking whether it has Python bindings.
