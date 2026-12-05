@@ -336,6 +336,7 @@ The control loop runs at the sim step (dt = 0.01 s). Gains are designed with `py
 | P2 Roll loop | PASS | ±30° steps: rise 0.45 s, overshoot ~10%, steady-state error < 0.02°, settling ~2.9 s. 45° step: rise 0.49 s. Roll held to 0.5–0.7° RMS in Dryden turbulence (W20 = 8 m/s). Bundled loop for comparison: rise 2.36 s, 1.3° steady-state error. Run with `.venv/bin/python bendersetal/phase1/p2_roll_loop.py` (about 1 min); results in `phase1/results/p2.json` and `p2_roll_loop.png`. |
 | P3 Course loop | PASS | ±90° steps: rise 2.6 s, overshoot 8.8%, settle 8.7 s, peak bank 44° (φ_c saturates). Separation 9.9× (roll bandwidth 3.17 rad/s, course ω_n 0.32). Linear margins: GM 18.5 dB, PM 60°. 30° steps overshoot 22% and settle in 12 s. Run with `.venv/bin/python bendersetal/phase1/p3_course_loop.py` (about 2 min); results in `phase1/results/p3.json` and `p3_course_loop.png`. |
 | P4 Altitude and airspeed | PASS | +30 m: settles in 6.8 s, overshoot 1.6%, max α 4.9° (stall 12.7°), pitch peaks 23.1° (limit 25°), airspeed peaks 16.9 m/s at full throttle. Level hold after ±30 m and +5 m steps within 0.03 m and 0.01 m/s. −30 m takes 38 s (idle-throttle glide). Run with `.venv/bin/python bendersetal/phase1/p4_altitude_loop.py` (about 2 min); results in `phase1/results/p4.json` and `p4_altitude_loop.png`. |
+| P5 Crosswind crab angle | PASS | Full autopilot (eq. 16) on fixed courses in steady wind of 3, 5 and 8 m/s, crosswind from either side, oblique, and pure headwind. Steady crab ζ = χ − ψ matches asin(W⊥/V_a) to 0.01° in every case (19.47° at the paper's 5 m/s); steady sideslip 0.01°. The agreement is kinematic, so P5 mainly confirms the sign and frame conventions (course, heading, wind) and that the course integrator removes steady error. The crab is established within about 8 s, with a brief dutch-roll oscillation that grows with wind speed. Run with `.venv/bin/python bendersetal/phase1/p5_crosswind.py` (about 3 min); results in `phase1/results/p5.json` and `p5_crosswind.png`. |
 
 #### Finding: PyFly's X8 inertia tensor is not physically realisable
 
@@ -386,6 +387,10 @@ PyFly's values (Gryte's X8 model) are J_x = 1.229, J_y = 0.170, J_z = 0.881, J_x
   - Descents are slow: an idle-throttle glide at 15 m/s descends 30 m in about 38 s. The X8 glides shallowly.
   - Turbulence (W20 = 8 m/s): altitude RMS 1.3 m (peak 2.6 m); airspeed RMS 1.2 m/s (peak 3.2 m/s). The bundled throttle loop is slow and sometimes hits idle; retune it if airspeed matters in the turbulent scenarios.
 - **Code:** `autopilot/longitudinal.py` (LongitudinalLoop, Mode, gain design). `InnerLoops.action` takes an optional `throttle_c` override. `phase1/harness.py` gained `fly_longitudinal`.
+
+#### Assembled autopilot
+
+`autopilot.Autopilot(dt, params, trim, crab_compensation)` combines the course loop, the longitudinal state machine and the inner loops with the P2–P4 gains as defaults. `action(state, chi_c, h_c, va_c)` returns PyFly's `[elevator, aileron, throttle]`. This is the interface the path-following guidance (P6/P7) drives. `phase1/harness.py` gained `fly_autopilot(command, duration, wind, ...)`, where `command(t, sim)` returns `(chi_c, h_c, va_c)` each step.
 
 ## Open decisions
 

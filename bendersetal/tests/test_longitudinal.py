@@ -82,3 +82,15 @@ def test_inner_loops_throttle_override_is_bumpless():
     assert u[2] == 1.0
     u = loops.action(state(Va=14.0), 0.0, THETA_TRIM, 15.0)  # back to the airspeed loop
     assert u[2] == pytest.approx(1.0, abs=0.01)
+
+
+def test_autopilot_assembles_phase1_gains():
+    from autopilot import Autopilot, design_course_gains
+    from sim import PaperPyFly
+
+    sim = PaperPyFly()
+    ap = Autopilot(sim.dt, sim.params, TRIM)
+    assert ap.course.g == design_course_gains(0.32, 1.0)
+    assert ap.longitudinal.altitude.g == design_altitude_gains(15.0, 0.3)
+    assert ap.longitudinal.airspeed.g == design_airspeed_pitch_gains(0.6)
+    assert ap.inner.roll_cmd_tau == 0.3

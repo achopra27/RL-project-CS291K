@@ -10,3 +10,6 @@ from .longitudinal import (LongitudinalConfig, LongitudinalLoop, Mode, design_ai
 
 __all__ += ["LongitudinalConfig", "LongitudinalLoop", "Mode", "design_airspeed_pitch_gains",
             "design_altitude_gains"]
+from .autopilot import Autopilot  # noqa: E402
+
+__all__ += ["Autopilot"]
