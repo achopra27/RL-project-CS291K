@@ -47,5 +47,11 @@ class Autopilot:
         u = self.inner.action(state, phi_c, theta_c, va_c, throttle_c=throttle_c)
         self.last = {"chi": chi, "Vg": Vg, "h": h, "chi_c": chi_c, "h_c": h_c, "va_c": va_c,
                      "phi_c": phi_c, "theta_c": theta_c, "zeta": self.course.last["zeta"],
-                     "mode": self.longitudinal.mode.value, "u": np.array(u)}
+                     "mode": self.longitudinal.mode.value, "u": np.array(u),
+                     "course_integral": self.course.integral,
+                     "altitude_integral": self.longitudinal.altitude.integral,
+                     "airspeed_pitch_integral": self.longitudinal.airspeed.integral,
+                     "roll_integral": self.inner.roll.integral,
+                     "pitch_integral": self.inner.pitch.integral,
+                     "throttle_integral": self.inner.airspeed.integral}
         return u

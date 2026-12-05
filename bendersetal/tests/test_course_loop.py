@@ -4,7 +4,7 @@ import pytest
 
 from autopilot import (CourseGains, CourseLoop, course_and_ground_speed, design_course_gains,
                        ground_velocity_ned, wrap)
-from autopilot.course_loop import COS_ZETA_MIN, G, PHI_MAX
+from autopilot.course_loop import COS_ZETA_MIN, G, PHI_CMD_MAX, PHI_MAX, REVERSAL_HYSTERESIS
 from autopilot.signals import R_nb_from_quat
 from common import R_nb, euler_to_quat
 
@@ -54,7 +54,7 @@ def test_saturation_and_anti_windup():
     loop = CourseLoop(0.01, CourseGains(1.0, 0.5))
     for _ in range(200):
         phi = loop.update(np.radians(90), 0.0, 0.0, 15.0)
-    assert phi == pytest.approx(PHI_MAX) and loop.integral == 0.0
+    assert phi == pytest.approx(PHI_CMD_MAX) and loop.integral == 0.0
     loop.update(np.radians(-1), 0.0, 0.0, 15.0)  # small opposite error: unsaturated, integrates
     assert loop.integral < 0.0
 
@@ -72,3 +72,36 @@ def test_course_from_ground_velocity_with_crab():
     chi, Vg = course_and_ground_speed(state)
     assert chi == pytest.approx(np.arctan2(5.0, 15.0)) and Vg == pytest.approx(np.hypot(15, 5))
     np.testing.assert_allclose(ground_velocity_ned(state), [15.0, 5.0, 0.0], atol=1e-12)
+
+
+def test_default_command_cap_below_bank_limit():
+    assert PHI_CMD_MAX < PHI_MAX
+    assert CourseLoop(0.01, CourseGains(1.0, 0.0)).phi_max == PHI_CMD_MAX
+
+
+def test_reversal_keeps_turn_direction_under_noise():
+    loop = CourseLoop(0.01, CourseGains(1.0, 0.0))
+    rng = np.random.default_rng(0)
+    signs = []
+    for _ in range(200):  # commanded course exactly behind, course jittering around 0
+        phi = loop.update(np.pi, rng.normal(0.0, np.radians(0.5)), 0.0, 15.0)
+        signs.append(np.sign(phi))
+    assert len(set(signs)) == 1  # one direction throughout
+
+
+def test_hysteresis_only_near_reversal():
+    loop = CourseLoop(0.01, CourseGains(1.0, 0.0))
+    loop.update(np.radians(150), 0.0, 0.0, 15.0)                # +150: turn right
+    loop.update(np.radians(-150), 0.0, 0.0, 15.0)               # -150 is outside the band: turn left
+    assert loop.last["error"] == pytest.approx(np.radians(-150))
+    loop.update(np.radians(179), 0.0, 0.0, 15.0)                # inside band, previous error -150
+    assert loop.last["error"] == pytest.approx(np.radians(179) - 2 * np.pi)  # keeps turning left
+    assert np.pi - REVERSAL_HYSTERESIS < abs(loop.last["error"]) < np.pi + REVERSAL_HYSTERESIS
+
+
+def test_reset_clears_turn_direction_memory():
+    loop = CourseLoop(0.01, CourseGains(1.0, 0.0))
+    loop.update(np.radians(-179), 0.0, 0.0, 15.0)
+    loop.reset()
+    loop.update(np.radians(179), 0.0, 0.0, 15.0)
+    assert loop.last["error"] == pytest.approx(np.radians(179))

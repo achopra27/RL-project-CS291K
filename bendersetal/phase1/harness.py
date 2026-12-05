@@ -190,24 +190,28 @@ def altitude_step_metrics(log, t_step, dh, hold_window=10.0):
 # ------------------------------------------------------------- full autopilot (P5+)
 
 def fly_autopilot(command, duration, wind=(0.0, 0.0, 0.0), yaw=0.0, alt=ALT, position=(0.0, 0.0),
-                  crab_compensation=True, seed=0, record=("chi", "chi_c", "phi_c", "zeta", "mode"), **config_kw):
+                  crab_compensation=True, seed=0, record=("chi", "chi_c", "phi_c", "zeta", "mode"),
+                  sensors=False, sensor_seed=0, **config_kw):
     """Fly the full Autopilot. command(t, sim) -> (chi_c, h_c, va_c) is called every step.
 
-    Returns the run() log plus the Autopilot.last fields named in `record`, as arrays
-    aligned with log["t"][1:].
+    sensors=True feeds the autopilot the paper's noisy measurements (sim/sensors.py)
+    instead of true state. Returns the run() log plus the Autopilot.last fields named in
+    `record`, as arrays aligned with log["t"][1:].
     """
     from autopilot import Autopilot
+    from sim import Sensors
 
     tr = trim()
     sim = PaperPyFly(config_kw=config_kw or None)
     sim.seed(seed)
     sim.reset(trim_state(sim, tr, alt=alt, wind=wind, yaw=yaw, north=position[0], east=position[1]))
     ap = Autopilot(sim.dt, sim.params, tr, crab_compensation=crab_compensation)
+    meas = Sensors(seed=sensor_seed, enabled=sensors)
     rec = {k: [] for k in record}
 
     def controller(s, k):
         chi_c, h_c, va_c = command(k * s.dt, s)
-        u = ap.action(s.state, chi_c, h_c, va_c)
+        u = ap.action(meas.measure(s) if sensors else s.state, chi_c, h_c, va_c)
         for key in record:
             rec[key].append(ap.last[key])
         return u

@@ -16,8 +16,12 @@ import numpy as np
 from .signals import wrap
 
 G = 9.81
-PHI_MAX = np.radians(45.0)  # controller limit (paper Table I); the planner uses 40 deg
-COS_ZETA_MIN = 0.5          # guard for eq. 16 when the crab angle is large (|zeta| > 60 deg)
+PHI_MAX = np.radians(45.0)      # bank limit (paper Table I); the planner uses 40 deg
+PHI_CMD_MAX = np.radians(42.0)  # roll command limit: the roll loop overshoots a saturated
+                                # command by ~3 deg (P3 150 deg step, V4 reversals), so 42 keeps
+                                # actual bank within PHI_MAX
+COS_ZETA_MIN = 0.5              # guard for eq. 16 when the crab angle is large (|zeta| > 60 deg)
+REVERSAL_HYSTERESIS = np.radians(10.0)  # near +-180 deg keep the previous turn direction (V4)
 
 
 @dataclass
@@ -40,22 +44,43 @@ def course_open_loop_tf(gains, roll_tf):
 
 
 class CourseLoop:
-    """Eq. 15 with eq. 16 (crab_compensation=True) or eq. 17, saturated at +-phi_max.
+    """Eq. 15 with eq. 16 (crab_compensation=True) or eq. 17, saturated at +-phi_max
+    (default 42 deg, so the actual bank stays within the paper's 45 deg).
 
     Anti-windup: the integrator holds while phi_c is saturated in the direction of the
     error. The integrator is the paper's means of absorbing the eq. 16/17 model error
     (T3: PyFly's turns are 6-8% slower than g tan(phi) / Va).
     """
 
-    def __init__(self, dt, gains, crab_compensation=True, phi_max=PHI_MAX):
+    def __init__(self, dt, gains, crab_compensation=True, phi_max=PHI_CMD_MAX,
+                 reversal_hysteresis=REVERSAL_HYSTERESIS):
         self.dt, self.g = dt, gains
         self.crab_compensation = crab_compensation
         self.phi_max = phi_max
+        self.reversal_hysteresis = reversal_hysteresis
         self.integral = 0.0
+        self.prev_error = None
         self.last = {}
 
     def reset(self):
         self.integral = 0.0
+        self.prev_error = None
+
+    def _course_error(self, chi_c, chi):
+        """Wrapped course error with turn-direction hysteresis near +-180 deg.
+
+        At an exact reversal, measurement noise flips wrap(chi_c - chi) between +pi and
+        -pi, so the roll command would reverse back and forth (V4). Within
+        reversal_hysteresis of +-pi, the error keeps the sign of the previous step (its
+        magnitude may then slightly exceed pi), so the turn continues in one direction.
+        """
+        error = wrap(chi_c - chi)
+        p = self.prev_error
+        if (p is not None and abs(error) > np.pi - self.reversal_hysteresis
+                and np.sign(error) != np.sign(p) and abs(p) > np.pi / 2):
+            error -= np.sign(error) * 2 * np.pi
+        self.prev_error = error
+        return error
 
     def _phi_from_rate(self, chi_dot, Vg, zeta):
         denom = G
@@ -65,7 +90,7 @@ class CourseLoop:
 
     def update(self, chi_c, chi, psi, Vg):
         """Roll command [rad] from commanded course chi_c, course chi, heading psi, ground speed Vg."""
-        error = wrap(chi_c - chi)
+        error = self._course_error(chi_c, chi)
         zeta = wrap(chi - psi)
         chi_dot_c = self.g.kp * error + self.g.ki * self.integral
         phi_unsat = self._phi_from_rate(chi_dot_c, Vg, zeta)

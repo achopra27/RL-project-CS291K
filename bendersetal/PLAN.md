@@ -74,7 +74,7 @@ Run with `.venv/bin/python bendersetal/phase0/run_all.py` (about 4 min). Full re
 | 6DOF X8 model | Beard ch. 2–4 with Gryte coefficients | ✅ (adds stall terms) | None |
 | Steady wind | Constant, NED | ✅ | None |
 | Dryden turbulence | Driven by wind 6 m above ground | ❌ broken | Fix the argument order; make airspeed, altitude and W20 settable |
-| Sensors | vg noise 1e-4, Va 1e-3, fz 1e-3; attitude noise-free | ❌ | Measurement layer; expose fz |
+| Sensors | vg noise 1e-4, Va 1e-3, fz 1e-3; attitude noise-free | ✅ `sim/sensors.py` (phase 1) | Done; f_z exposed |
 | Autopilot | Course PI → roll command (eq. 15–17) with crab compensation, φ ≤ 45°; altitude → pitch; airspeed → throttle; state machine | Roll, pitch and airspeed loops only | Course loop (both eq. 16 and eq. 17 variants), altitude loop, roll limit, climb/hold state machine |
 | Path manager | Half-plane waypoint switching (eq. 10–11), look-ahead ΔT = 0.5 s | ❌ | Build |
 | Path following | LOS (eq. 12–13, ΔL = 12 m), vertical law (eq. 14) | ❌ | Build |
@@ -391,6 +391,33 @@ PyFly's values (Gryte's X8 model) are J_x = 1.229, J_y = 0.170, J_z = 0.881, J_x
 #### Assembled autopilot
 
 `autopilot.Autopilot(dt, params, trim, crab_compensation)` combines the course loop, the longitudinal state machine and the inner loops with the P2–P4 gains as defaults. `action(state, chi_c, h_c, va_c)` returns PyFly's `[elevator, aileron, throttle]`. This is the interface the path-following guidance (P6/P7) drives. `phase1/harness.py` gained `fly_autopilot(command, duration, wind, ...)`, where `command(t, sim)` returns `(chi_c, h_c, va_c)` each step.
+
+#### Sensor layer
+
+`sim/sensors.py`: `Sensors(seed, enabled).measure(sim)` returns the measurements with the same keys and `.value` interface as PyFly's state, so `Autopilot.action()` takes them unchanged. Gaussian noise per §V: variance 1e-4 on each NED component of v_g, 1e-3 on V_a, 1e-3 on f_z. The v_g noise is added in NED and rotated back to body axes, so course, ground speed and climb rate all come from the noisy v_g. Attitude is noise-free (as in the paper). **Assumption:** the paper says nothing about body rates or position/altitude, so these are noise-free too. `fly_autopilot(..., sensors=True)` enables it. P2–P5 run on true state; the integration checks below and P6/P7 use sensors.
+
+#### Integration checks (full autopilot with sensor noise)
+
+`phase1/verify_integration.py` flies the assembled Autopilot on noisy measurements in the situations path following will create. All pass.
+
+| Check | Result |
+|---|---|
+| V1 Turn + altitude (real state machine) | ±90° turns settle in about 7.3 s; altitude dip 3.0–3.1 m stays inside the 10 m hold zone (no mode switch); peak bank 43.4°; max α 8.6°. |
+| V2 Altitude ramps, γ from −10° to +20° | No mode chatter: every ramp stays in HOLD. Final hold error 0.01 m. Lag behind the ramp: 0.7 m at 10°, 2.8 m at 15°, **7.3 m at 20°** (close to the 10 m zone edge; 20° is at the climb-performance limit from T2). |
+| V3 Course-rate tracking (R = 60 and 100 m) | Calm: 0.04° RMS (eq. 15 is type 2: zero steady error to a ramp). 5 m/s wind: 0.16–0.57° RMS. |
+| V4 Course wrap (180°, ±179.9°) | One turn direction throughout, settles in about 6.1 s, peak bank 45.3–45.5° (tolerance 45.5°: passes, but only just). |
+| V5 Long flight, 300 s circling (about 9 laps) in 5 m/s wind | No drift: without turbulence, every 100 s window has identical RMS (course 0.261°, altitude 0.175 m), and no integrator trends. With turbulence (W20 = 8 m/s, seeds 0–2): course RMS 0.53–0.67°, altitude RMS 0.94–0.99 m (peak 2.8 m), no mode switches. |
+
+**Fixes made from these checks:**
+- **180° reversals (V4):** sensor noise flipped the wrapped course error between ±180°, and the roll command reversed 6 times before the turn committed. `CourseLoop` now keeps the previous turn direction while the error is within 10° of ±180° (`REVERSAL_HYSTERESIS`).
+- **Bank overshoot:** with φ_c saturated at 45°, the roll loop overshot to 48.3–48.6° on long turns. The roll command is now capped at 42° (`PHI_CMD_MAX`); 45° stays the bank limit checked against. Long reversals still reach 45.3–45.6°, so the margin is thin: lower the cap to 41° if P6/P7 show bank above 45°. This changed P3's saturated runs slightly (90° steps: peak bank 42.7°, overshoot 7.6%); its unsaturated 30° steps are unchanged.
+- **V5 criterion:** the first version compared turbulent windows (100–200 s vs 200–300 s) and failed on random variation, not drift: altitude RMS per 50 s window varies 0.6–1.3 m across windows and seeds. Drift is now judged on the deterministic run, and turbulence runs on bounds across three seeds.
+
+**Runtime and memory:** 0.28–0.54 wall-clock s per simulated second with the full autopilot (varies with machine load). PyFly's attitude history stores about 26 entries per step, about 783k entries (about 110 MB) per 300 s flight. Fine for Phase 1; it will matter for batch runs.
+
+#### Running everything
+
+`.venv/bin/python bendersetal/phase1/run_all.py` (about 25 min) runs the unit tests and every phase-1 check in fresh processes, then compares each regenerated `results/*.json` with the version committed at HEAD. On the last run, check_sim, P2, P4 and P5 reproduced their committed results exactly; P3 differed only through the 42° cap, and a second P3 run was byte-identical.
 
 ## Open decisions
 
