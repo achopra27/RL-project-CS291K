@@ -624,6 +624,33 @@ Planning times are 9–14 s in Python (the paper: 0.3–2.6 s). Shortcutting red
 - **Eq. 20 uses our ΔL = 30 m** (paper 12 m) and γ_max = 20.27° (PyFly). With our ΔL the tolerance is close to the steady 10 m/s crosswind on the east-west legs, so "time above tolerance" is long even without turbulence (4.5–12 s).
 - Flight-time differences don't show the paper's +11–12% on S = 30 m (163 vs 146 s); ours are −6% to +2%.
 
+## Module map: the paper's Fig. 3 (p. 3) in code
+
+Every block of the paper's guidance, navigation and control structure maps to a module under `bendersetal/`; [gnc/system.py](gnc/system.py) wires them together as the figure's arrows do.
+
+| Fig. 3 block | Code | Main entry point |
+|---|---|---|
+| **Wind Velocity Estimation** | [estimator/ekf.py](estimator/ekf.py) | `WindEKF.step(v_b, R_bn, u_rm, h, f_z)` → steady wind `v_s` and turbulent wind `v_t` ([26] EKF, re-tuned) |
+| | [estimator/oracle.py](estimator/oracle.py) | `OracleWind`: stand-in (true wind, delayed and low-passed) |
+| **Path Planning** (adaptive) | [planner/route.py](planner/route.py) | `plan(corners, wind)`: wind-aware turns, envelope-limited climbs and loops → waypoints < 5 m apart |
+| | [planner/roadmap.py](planner/roadmap.py) | `plan_route(start, heading, goal, distance, margin, ...)`: roadmap, A*, shortcutting through obstacles |
+| | [planner/trochoid.py](planner/trochoid.py), [planner/envelope.py](planner/envelope.py) | turns in wind (eq. 1–3) and the flight envelope ([4]/[5]) |
+| **Path Manager** | [guidance/path_manager.py](guidance/path_manager.py) | `PathManager.update(p)` (half-plane switching, eq. 10–11 corrected) and `chi_d(p, Vg)` (predicted waypoint, ΔT ahead) |
+| **Path Following** | [guidance/path_following.py](guidance/path_following.py) | `cross_track_error`, `los_course` (eq. 12–13 corrected), `commanded_altitude` (eq. 14 corrected) |
+| | [guidance/guidance.py](guidance/guidance.py) | `Guidance.command(state)`: path manager + path following → (χ_c, h_c, V_a,c) |
+| **Autopilot** | [autopilot/autopilot.py](autopilot/autopilot.py) | `Autopilot.action(state, chi_c, h_c, va_c)` → [elevator, aileron, throttle] |
+| | [autopilot/course_loop.py](autopilot/course_loop.py) | course loop (eq. 15–17) |
+| | [autopilot/longitudinal.py](autopilot/longitudinal.py) | altitude and airspeed state machine (Beard ch. 6) |
+| | [autopilot/inner_loops.py](autopilot/inner_loops.py) | roll, pitch and airspeed → throttle loops |
+| **Aircraft** | [sim/pyfly_paper.py](sim/pyfly_paper.py) | `PaperPyFly`: PyFly ([../external/pyfly](../external/pyfly/pyfly/pyfly.py)) with the turbulence fix, f_z, NED wind logging and ground check |
+| **State Estimation** (sensors) | [sim/sensors.py](sim/sensors.py) | `Sensors.measure(sim)`: the paper's noise on v_g, V_a, f_z; attitude noise-free, as §V assumes |
+
+**The arrows:**
+- [gnc/system.py](gnc/system.py), `GNC.step()`, runs the loop in order: state estimation (the measurement it receives) → wind estimation → path planning when a segment ends (the re-planning event) → path manager and path following → autopilot → actuator commands. `Mission` and `Segment` in the same file define what gets planned and with which wind.
+- [gnc/runner.py](gnc/runner.py), `fly_mission()`, closes the loop through the aircraft: it steps `PaperPyFly` with the commands and feeds `Sensors.measure()` back into `GNC.step()`.
+
+Shared helpers outside the blocks: [autopilot/signals.py](autopilot/signals.py) (course, ground speed and altitude rate from the state, used by guidance and the autopilot) and [phase0/common.py](phase0/common.py) (trim, used to initialise the aircraft).
+
 ## The GNC system and system-level checks
 
 ### `gnc/`: the paper's Fig. 3 as one closed loop
