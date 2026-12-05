@@ -1,0 +1,273 @@
+{
+  "scenario": "climbing flight (Fig. 9-12), planned",
+  "plans": {
+    "headwind plan (Fig. 9-10)": {
+      "t_est": 44.7,
+      "legs": [
+        {
+          "index": 0,
+          "dh_m": 0.0,
+          "window_s": 3.4372125737118244,
+          "climb_duration_s": 0.0,
+          "gamma_air_required_deg": 0.0,
+          "gamma_air_max_deg": 3.700209186393687,
+          "feasible": true
+        },
+        {
+          "index": 1,
+          "dh_m": 0.0,
+          "window_s": 18.70557440697689,
+          "climb_duration_s": 0.0,
+          "gamma_air_required_deg": 0.0,
+          "gamma_air_max_deg": 3.700209186393687,
+          "feasible": true
+        },
+        {
+          "index": 2,
+          "dh_m": 0.0,
+          "window_s": 3.8877760199263527,
+          "climb_duration_s": 0.0,
+          "gamma_air_required_deg": 0.0,
+          "gamma_air_max_deg": 3.700209186393687,
+          "feasible": true
+        },
+        {
+          "index": 3,
+          "dh_m": 50.0,
+          "window_s": 18.627802744339327,
+          "climb_duration_s": 16.325824020756663,
+          "gamma_air_required_deg": 10.308256212283384,
+          "gamma_air_max_deg": 15.801328065421272,
+          "feasible": true
+        }
+      ],
+      "length_m": 414.6871592642605
+    },
+    "tailwind plan (Fig. 11-12)": {
+      "t_est": 57.3,
+      "legs": [
+        {
+          "index": 0,
+          "dh_m": 0.0,
+          "window_s": 0.8608113168834313,
+          "climb_duration_s": 0.0,
+          "gamma_air_required_deg": 0.0,
+          "gamma_air_max_deg": 3.700209186393687,
+          "feasible": true
+        },
+        {
+          "index": 1,
+          "dh_m": 0.0,
+          "window_s": 9.10224423367887,
+          "climb_duration_s": 0.0,
+          "gamma_air_required_deg": 0.0,
+          "gamma_air_max_deg": 3.700209186393687,
+          "feasible": true
+        },
+        {
+          "index": 2,
+          "dh_m": 0.0,
+          "window_s": 1.9244785700987617,
+          "climb_duration_s": 0.0,
+          "gamma_air_required_deg": 0.0,
+          "gamma_air_max_deg": 3.700209186393687,
+          "feasible": true
+        },
+        {
+          "index": 3,
+          "dh_m": 20.0,
+          "window_s": 12.830426101493268,
+          "climb_duration_s": 8.981052561257055,
+          "gamma_air_required_deg": 5.964926299568421,
+          "gamma_air_max_deg": 15.801328065421272,
+          "feasible": true
+        },
+        {
+          "index": 4,
+          "dh_m": 0.0,
+          "window_s": 8.139991352621863,
+          "climb_duration_s": 0.0,
+          "gamma_air_required_deg": 0.0,
+          "gamma_air_max_deg": 3.700209186393687,
+          "feasible": true
+        },
+        {
+          "index": 5,
+          "dh_m": 30.0,
+          "window_s": 16.176007901012483,
+          "climb_duration_s": 11.429309714423592,
+          "gamma_air_required_deg": 7.102218510136617,
+          "gamma_air_max_deg": 15.801328065421272,
+          "feasible": true
+        },
+        {
+          "index": 6,
+          "dh_m": 0.0,
+          "window_s": 8.244092812675063,
+          "climb_duration_s": 0.0,
+          "gamma_air_required_deg": 0.0,
+          "gamma_air_max_deg": 3.700209186393687,
+          "feasible": true
+        }
+      ],
+      "length_m": 905.168937306197
+    }
+  },
+  "flights": {
+    "headwind plan (Fig. 9-10) | no wind": {
+      "t_est": 44.7,
+      "t_sim": 28.9,
+      "t_diff_pct": -35.3,
+      "rms_e_py": 1.88,
+      "max_e_py": 3.8,
+      "rms_e_h": 4.91,
+      "max_e_h": 11.3,
+      "altitude_at_end_m": 108.4,
+      "reached_target": true,
+      "max_alpha_deg": 5.1,
+      "max_abs_bank_deg": 25.8,
+      "altitude_modes": [
+        "climb",
+        "hold"
+      ],
+      "finished": true,
+      "terminated": null,
+      "paper": {
+        "t_est": 45,
+        "t_sim": 28,
+        "rms_e_py": 1.2,
+        "max_e_py": 2.0
+      },
+      "wind_matches_plan": false
+    },
+    "headwind plan (Fig. 9-10) | headwind": {
+      "t_est": 44.7,
+      "t_sim": 45.8,
+      "t_diff_pct": 2.5,
+      "rms_e_py": 1.31,
+      "max_e_py": 2.7,
+      "rms_e_h": 1.8,
+      "max_e_h": 4.7,
+      "altitude_at_end_m": 113.5,
+      "reached_target": true,
+      "max_alpha_deg": 4.3,
+      "max_abs_bank_deg": 16.0,
+      "altitude_modes": [
+        "hold"
+      ],
+      "finished": true,
+      "terminated": null,
+      "paper": {
+        "t_est": 45,
+        "t_sim": 46,
+        "rms_e_py": 1.3,
+        "max_e_py": 2.5
+      },
+      "wind_matches_plan": true
+    },
+    "headwind plan (Fig. 9-10) | tailwind": {
+      "t_est": 44.7,
+      "t_sim": 21.0,
+      "t_diff_pct": -52.9,
+      "rms_e_py": 3.0,
+      "max_e_py": 5.7,
+      "rms_e_h": 9.93,
+      "max_e_h": 23.1,
+      "altitude_at_end_m": 94.1,
+      "reached_target": false,
+      "max_alpha_deg": 6.3,
+      "max_abs_bank_deg": 32.8,
+      "altitude_modes": [
+        "climb",
+        "hold"
+      ],
+      "finished": true,
+      "terminated": null,
+      "paper": {
+        "t_est": 45,
+        "t_sim": 21,
+        "rms_e_py": 2.2,
+        "max_e_py": 6.3
+      },
+      "wind_matches_plan": false
+    },
+    "tailwind plan (Fig. 11-12) | no wind": {
+      "t_est": 57.3,
+      "t_sim": 61.1,
+      "t_diff_pct": 6.7,
+      "rms_e_py": 3.53,
+      "max_e_py": 10.9,
+      "rms_e_h": 2.16,
+      "max_e_h": 6.5,
+      "altitude_at_end_m": 111.4,
+      "reached_target": true,
+      "max_alpha_deg": 7.8,
+      "max_abs_bank_deg": 42.9,
+      "altitude_modes": [
+        "hold"
+      ],
+      "finished": true,
+      "terminated": null,
+      "paper": {
+        "t_est": 62,
+        "t_sim": 64,
+        "rms_e_py": 4.7,
+        "max_e_py": 21.8
+      },
+      "wind_matches_plan": false
+    },
+    "tailwind plan (Fig. 11-12) | headwind": {
+      "t_est": 57.3,
+      "t_sim": 83.8,
+      "t_diff_pct": 46.4,
+      "rms_e_py": 3.19,
+      "max_e_py": 12.2,
+      "rms_e_h": 2.17,
+      "max_e_h": 9.0,
+      "altitude_at_end_m": 110.4,
+      "reached_target": true,
+      "max_alpha_deg": 7.6,
+      "max_abs_bank_deg": 44.3,
+      "altitude_modes": [
+        "hold"
+      ],
+      "finished": true,
+      "terminated": null,
+      "paper": {
+        "t_est": 62,
+        "t_sim": 85,
+        "rms_e_py": 8.3,
+        "max_e_py": 38.5
+      },
+      "wind_matches_plan": false
+    },
+    "tailwind plan (Fig. 11-12) | tailwind": {
+      "t_est": 57.3,
+      "t_sim": 57.4,
+      "t_diff_pct": 0.2,
+      "rms_e_py": 3.83,
+      "max_e_py": 10.2,
+      "rms_e_h": 2.02,
+      "max_e_h": 4.6,
+      "altitude_at_end_m": 110.9,
+      "reached_target": true,
+      "max_alpha_deg": 6.2,
+      "max_abs_bank_deg": 42.7,
+      "altitude_modes": [
+        "hold"
+      ],
+      "finished": true,
+      "terminated": null,
+      "paper": {
+        "t_est": 62,
+        "t_sim": 59,
+        "rms_e_py": 3.2,
+        "max_e_py": 11.5
+      },
+      "wind_matches_plan": true
+    }
+  },
+  "figures": [
+    "s2_climbing.png"
+  ]
+}

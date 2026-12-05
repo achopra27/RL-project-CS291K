@@ -124,7 +124,7 @@ def test_climb_profile_reaches_altitudes_within_envelope():
 def test_climb_starts_at_leg_start_and_descent_ends_at_leg_end():
     p = plan([(0, 0, 60), (400, 0, 60), (400, 600, 70), (0, 600, 60)])
     s, legs = p.samples, p.legs
-    t_leg1_start = p.corners[0]["t_end"]
+    t_leg1_start = p.corners[0]["t_start"]  # climbs may begin in the turn that starts the leg
     t_leg2_end = p.t_total
     h = s["h"]
     climb_start = s["t"][np.argmax(h > 60 + 1e-6)]

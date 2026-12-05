@@ -14,15 +14,18 @@ displacement Q fixes where it starts and ends on the two legs:
 ([5] eq. 10-11). The turn fits if a, b >= 0 and consecutive turns don't overlap on a leg.
 
 Vertical (S&P §V; Benders eq. 3). Each leg's altitude change happens inside its time
-window, from the end of the turn that starts the leg to the end of the turn that ends it.
-Climbs start at the beginning of the window and descents finish at its end (S&P: maximise
+window, from the start of the turn that begins the leg to the start of the turn that ends
+it, so climbs may begin in that turn (a climbing turn, as in the paper's Fig. 11). Climbs
+start at the beginning of the window and descents finish at its end (S&P: maximise
 altitude over time). The vertical speed is held at w_max = Va sin(gamma_max) with smooth
 ramps (cubic smoothstep in w, so dw/dt = 0 at both ends; Benders uses a quartic). gamma_max
 comes from the envelope at the planning bank angle (conservative on straights).
 
 Loop insertion (Fig. 11-12). If a leg's climb doesn't fit in its window, the turn at the
-corner that ends the leg gets an extra 360 deg (repeated as needed). The paper's planner
-does this through its search; here it is a rule.
+corner that starts the leg gets an extra 360 deg (repeated as needed), lengthening the
+window. The paper's planner finds its loop through the roadmap search (a teardrop
+excursion in Fig. 12); here it is a rule, and the loop is a full turn at the corner. The
+first leg has no corner before it, so an infeasible first-leg climb raises.
 """
 from dataclasses import dataclass, field
 
@@ -34,7 +37,7 @@ from .trochoid import ground_speed_on_course, trochoid_position, turn, wrap
 PLAN_BANK = np.radians(40.0)  # S&P margin below the 45 deg limit (PLAN.md)
 SPACING = 5.0                 # [m] paper: discretised "with a step size less than 5 m"
 SAMPLE_DT = 0.05              # [s]
-AZ_MAX = 0.5                  # [m/s^2] vertical acceleration for the w ramps
+AZ_MAX = 1.0                  # [m/s^2] vertical acceleration for the w ramps (~0.1 g)
 MIN_TURN = np.radians(0.5)    # course changes below this are treated as straight
 
 
@@ -102,9 +105,9 @@ def plan(corners, wind=(0.0, 0.0), Va=15.0, bank=PLAN_BANK, envelope=None, spaci
         bad = [L for L in path.legs if not L["feasible"]]
         if not bad or not auto_loops:
             return path
-        j = bad[0]["index"] + 1                 # corner that ends the first infeasible leg
-        if j >= len(c) - 1:
-            raise PlanningError(f"leg {bad[0]['index']} climb infeasible and no corner after it for a loop")
+        j = bad[0]["index"]                     # corner that starts the first infeasible leg
+        if j < 1:
+            raise PlanningError("leg 0 climb infeasible: no corner before it for a loop")
         loops[j] = loops.get(j, 0) + 1
         if loops[j] > max_loops:
             raise PlanningError(f"leg {bad[0]['index']} still infeasible with {max_loops} loops at corner {j}")
@@ -152,7 +155,7 @@ def _plan_once(c, wind, Va, bank, env, spacing, loops):
     segs = []      # (kind, t_start, duration, data)
     t = 0.0
     pos = ne[0].copy()
-    turn_end_times = [0.0]
+    turn_start_times = [0.0]
     for i in range(len(L)):
         start_turn_b = turns[i - 1]["b"] if i >= 1 else 0.0
         end_turn_a = turns[i]["a"] if i < len(turns) else 0.0
@@ -165,15 +168,15 @@ def _plan_once(c, wind, Va, bank, env, spacing, loops):
             pos = pos + x[i] * straight_len
         if i < len(turns):
             tr = turns[i]
+            tr["t_start"] = t
+            turn_start_times.append(t)
             if not tr["straight"]:
                 segs.append(("turn", t, tr["T"], {"p0": pos.copy(), "psi0": tr["psi0"], "psi_dot": tr["psi_dot"]}))
-                tr["t_start"] = t
                 t += tr["T"]
                 pos = ne[i + 1] + x[i + 1] * tr["b"]
             tr["t_end"] = t
-            turn_end_times.append(t)
     t_total = t
-    turn_end_times.append(t_total)
+    turn_start_times.append(t_total)
 
     ts = np.arange(0.0, t_total + SAMPLE_DT / 2, SAMPLE_DT)
     if ts[-1] < t_total:
@@ -196,7 +199,7 @@ def _plan_once(c, wind, Va, bank, env, spacing, loops):
     h = np.full_like(ts, alt[0])
     legs = []
     for i in range(len(L)):
-        t0, t1 = turn_end_times[i], turn_end_times[i + 1]
+        t0, t1 = turn_start_times[i], turn_start_times[i + 1]
         dh = alt[i + 1] - alt[i]
         w_max = w_max_up if dh > 0 else w_max_down
         dz, duration = _vertical_profile(ts, t0, t1, dh, w_max, climb_first=dh > 0)

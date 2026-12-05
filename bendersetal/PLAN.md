@@ -486,7 +486,7 @@ The paper's level-flight (Fig. 7) and climbing (Fig. 9–12) scenarios are fixed
 - **Turns in wind** (`planner/trochoid.py`): closed-form trochoids (S&P eq. 12–13), heading for a desired course (wind triangle), ground speed on a course.
 - **Route planner** (`planner/route.py`, `plan(corners, wind)`):
   - At each corner, a constant-bank (40°) turn in the wind, placed by [5]'s straight-curve-straight solution: a·x_in + b·x_out = Q (turn displacement), feasible if a, b ≥ 0 and turns don't overlap on a leg.
-  - Vertical: each leg's altitude change happens in its time window (end of the turn starting the leg to end of the turn ending it). Climbs start at the window's beginning, descents finish at its end (S&P). Vertical speed held at V_a·sin γ_max with smooth ramps (cubic smoothstep in w, 0.5 m/s²; Benders uses a quartic).
+  - Vertical: each leg's altitude change happens in its time window (end of the turn starting the leg to end of the turn ending it). Climbs start at the window's beginning, descents finish at its end (S&P). Vertical speed held at V_a·sin γ_max with smooth ramps (cubic smoothstep in w, 1.0 m/s²; Benders uses a quartic).
   - Loop insertion: if a leg's climb doesn't fit, the turn ending the leg gets an extra 360° (Fig. 11–12). The paper's search finds this; here it's a rule.
   - Output: waypoints resampled to < 5 m with the planned time at each (t_est).
 - **Known simplifications:** γ_max at the planning bank is used for whole legs (conservative on straights); V_a,xy = V_a during climbs (cos 15.8° = 0.96); no turn-straight-turn fallback for (anti)parallel legs (raises an error); descents limited to the idle glide.
@@ -521,8 +521,29 @@ The paper's level-flight (Fig. 7) and climbing (Fig. 9–12) scenarios are fixed
 
 **Bug fixed while doing this:** the planner's path samples were allocated with `np.empty`, and the final sample (t = t_total) could miss every segment's time mask by rounding, keeping uninitialised memory: a stray waypoint, nondeterministically. This was the unexplained one-off test failure noted above. Samples are now NaN-initialised, the last segment covers t_total, and any uncovered sample raises; a regression test was added.
 
-### Next step
-2. Read the climbing route off Fig. 10/12 and the altitudes off Fig. 9/11; plan for headwind and tailwind; fly each plan in no wind, headwind and tailwind (the Table III–IV grid).
+### Scenario 2: climbing flight (Fig. 9–12), planned — done
+`phase2/s2_climbing.py` (about 5 min). Routes in `phase2/climb_routes.py`: the headwind route read off Fig. 10 (415 m, 60 → 110 m on the last leg) and the tailwind route with the paper's triangular detour read off Fig. 12 (corners from intersecting the detour's straight lines; 905 m planned; altitudes 60 → 80 → 110 m from Fig. 11). Wind 6 m/s: headwind from the north, tailwind from the south.
+
+**Planner changes for this scenario:**
+- Vertical windows now run from the **start** of the turn that begins a leg to the start of the turn that ends it, so climbs can begin in a turn (as in Fig. 11), and loops are inserted at the corner that **starts** an infeasible leg.
+- Vertical ramp acceleration raised from 0.5 to 1.0 m/s² (about 0.1 g): 8 s ramps wasted climb time and made the headwind plan's climb look infeasible.
+- **The corner-loop rule can't produce the paper's tailwind plan.** A 360° turn in a 6 m/s wind drifts about 68 m downwind, more than the 33–34 m legs around the climb can absorb, so the planner raises. The paper's roadmap search found a triangular detour instead; that detour is taken from Fig. 12 as the route, and our planner plans its turns and climbs. Route selection like this is the roadmap/A* capability deferred to Phase 4.
+
+**Planning:** headwind plan t_est = 44.7 s (paper 45 s), climb feasible (16.3 s needed, 18.6 s available). The same route planned for tailwind is infeasible (8.3 s available). The detour planned for tailwind: t_est = 57.3 s (paper 62 s), feasible.
+
+| Plan | Flown in | t_est → t_sim (ours) | Paper | RMS / max e_py (ours) | Paper | Altitude at end |
+|---|---|---|---|---|---|---|
+| Headwind | no wind | 44.7 → 28.9 s (−35%) | 45 → 28 s (−37%) | 1.88 / 3.8 m | 1.2 / 2.0 m | 108.4 m |
+| Headwind | **headwind*** | 44.7 → 45.8 s (**+2.5%**) | 45 → 46 s (+2%) | **1.31 / 2.7 m** | 1.3 / 2.5 m | 113.5 m |
+| Headwind | tailwind | 44.7 → 21.0 s (−53%) | 45 → 21 s (−53%) | 3.0 / 5.7 m | 2.2 / 6.3 m | **94.1 m (target missed)** |
+| Tailwind (detour) | no wind | 57.3 → 61.1 s (+7%) | 62 → 64 s (+2%) | 3.53 / 10.9 m | 4.7 / 21.8 m | 111.4 m |
+| Tailwind (detour) | headwind | 57.3 → 83.8 s (+46%) | 62 → 85 s (+37%) | 3.19 / 12.2 m | 8.3 / 38.5 m | 110.4 m |
+| Tailwind (detour) | **tailwind*** | 57.3 → 57.4 s (**+0.2%**) | 62 → 59 s (−4%) | 3.83 / 10.2 m | 3.2 / 11.5 m | 110.9 m |
+
+\* wind in planning and simulation match.
+
+**Reproduced:** flight times across the whole grid (matching wind within 0.2–2.5%; mismatched winds −35% to +46% against the paper's −37% to +37%); the headwind plan's errors (matching-wind case 1.31 m vs the paper's 1.3 m); the headwind plan flown in tailwind failing to reach the target altitude (94 m; the paper's Fig. 9 shows about 88 m); altitude tracking best with matching wind (RMS e_h 1.8 m vs 4.9 m no wind, 9.9 m tailwind).
+**Not reproduced:** for the detour plan, the paper's headwind flight has large errors (8.3 / 38.5 m, "the UAV flies temporarily in tailwind during the full turn"), while ours stays at 3.2 / 12.2 m, and our matching-wind flight is not the lowest of the three (3.83 m, at our guidance floor of about 3.7 m). Likely causes: our detour corners are read off the figure and our turns are planned at 40° rather than the paper's 45°, so ours are gentler; and our guidance has a higher floor, which compresses the differences.
 
 ## Open decisions
 
