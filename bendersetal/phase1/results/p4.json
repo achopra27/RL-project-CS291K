@@ -1,0 +1,192 @@
+{
+  "id": "P4",
+  "name": "Altitude and airspeed (longitudinal state machine)",
+  "status": "PASS",
+  "criteria": {
+    "alpha_stall_deg": 12.7,
+    "pitch_limits_deg": [
+      -21.0,
+      26.0
+    ],
+    "hold_altitude_m": 1.0,
+    "hold_airspeed_mps": 0.5
+  },
+  "checks": {
+    "step_+30_no_stall": true,
+    "step_+30_pitch_in_limits": true,
+    "step_+30_throttle_in_limits": true,
+    "step_+30_level_hold": true,
+    "step_-30_level_hold": true,
+    "step_+5_level_hold": true
+  },
+  "gains": {
+    "altitude": {
+      "kp": 0.04,
+      "ki": 0.006,
+      "kd": 0.0
+    },
+    "airspeed_pitch": {
+      "kp": -0.12232415902140671,
+      "ki": -0.03669724770642201,
+      "kd": 0.0
+    }
+  },
+  "config": {
+    "hold_zone": 10.0,
+    "theta_min": -0.3490658503988659,
+    "theta_max": 0.4363323129985824,
+    "throttle_climb": 1.0,
+    "throttle_descend": 0.0
+  },
+  "metrics": {
+    "step_+30": {
+      "overshoot_pct": 1.6,
+      "settling_time_s": 6.8,
+      "hold_altitude_error_m": 0.0,
+      "hold_airspeed_error_mps": 0.0,
+      "airspeed_range_mps": [
+        15.0,
+        16.89
+      ],
+      "max_alpha_deg": 4.9,
+      "pitch_range_deg": [
+        2.4,
+        23.1
+      ],
+      "throttle_range": [
+        0.148,
+        1.0
+      ],
+      "mode_switches": 2,
+      "terminated": null
+    },
+    "step_-30": {
+      "overshoot_pct": 0.0,
+      "settling_time_s": 38.0,
+      "hold_altitude_error_m": 0.03,
+      "hold_airspeed_error_mps": 0.01,
+      "airspeed_range_mps": [
+        14.7,
+        15.89
+      ],
+      "max_alpha_deg": 3.5,
+      "pitch_range_deg": [
+        -1.4,
+        3.3
+      ],
+      "throttle_range": [
+        0.0,
+        0.236
+      ],
+      "mode_switches": 2,
+      "terminated": null
+    },
+    "step_+5": {
+      "overshoot_pct": 17.7,
+      "settling_time_s": 2.2,
+      "hold_altitude_error_m": 0.01,
+      "hold_airspeed_error_mps": 0.0,
+      "airspeed_range_mps": [
+        14.12,
+        15.24
+      ],
+      "max_alpha_deg": 8.7,
+      "pitch_range_deg": [
+        2.7,
+        14.6
+      ],
+      "throttle_range": [
+        0.19,
+        0.724
+      ],
+      "mode_switches": 0,
+      "terminated": null
+    },
+    "bank_30": {
+      "overshoot_pct": 0.0,
+      "settling_time_s": 5.1,
+      "hold_altitude_error_m": 0.01,
+      "hold_airspeed_error_mps": 0.0,
+      "airspeed_range_mps": [
+        14.64,
+        15.14
+      ],
+      "max_alpha_deg": 6.0,
+      "pitch_range_deg": [
+        0.4,
+        7.1
+      ],
+      "throttle_range": [
+        0.192,
+        0.432
+      ],
+      "mode_switches": 0,
+      "terminated": null,
+      "max_abs_altitude_error_m": 1.51,
+      "rms_altitude_error_m": 0.44,
+      "max_abs_airspeed_error_mps": 0.36,
+      "rms_airspeed_error_mps": 0.06
+    },
+    "bank_45": {
+      "overshoot_pct": 0.0,
+      "settling_time_s": 8.0,
+      "hold_altitude_error_m": 0.03,
+      "hold_airspeed_error_mps": 0.0,
+      "airspeed_range_mps": [
+        14.24,
+        15.21
+      ],
+      "max_alpha_deg": 8.7,
+      "pitch_range_deg": [
+        -2.6,
+        11.5
+      ],
+      "throttle_range": [
+        0.189,
+        0.655
+      ],
+      "mode_switches": 0,
+      "terminated": null,
+      "max_abs_altitude_error_m": 3.24,
+      "rms_altitude_error_m": 1.04,
+      "max_abs_airspeed_error_mps": 0.76,
+      "rms_airspeed_error_mps": 0.14
+    },
+    "turbulence_W20_8": {
+      "overshoot_pct": 0.0,
+      "settling_time_s": null,
+      "hold_altitude_error_m": 1.44,
+      "hold_airspeed_error_mps": 0.59,
+      "airspeed_range_mps": [
+        14.26,
+        18.24
+      ],
+      "max_alpha_deg": 4.3,
+      "pitch_range_deg": [
+        -3.8,
+        11.9
+      ],
+      "throttle_range": [
+        0.0,
+        0.754
+      ],
+      "mode_switches": 0,
+      "terminated": null,
+      "max_abs_altitude_error_m": 2.57,
+      "rms_altitude_error_m": 1.27,
+      "max_abs_airspeed_error_mps": 3.24,
+      "rms_airspeed_error_mps": 1.2
+    }
+  },
+  "notes": [
+    "Altitude gains kp = 0.0400 rad/m, ki = 0.0060 (omega_n = 0.3); airspeed-with-pitch kp = -0.1223 rad/(m/s), ki = -0.0367 (omega_n = 0.6). Hold zone 10.0 m, theta_c in [-20, 25] deg.",
+    "+30 m: settles in 6.8 s, airspeed peaks 16.89 m/s at full throttle, max alpha 4.9 deg (stall 12.7).",
+    "-30 m: settles in 38.0 s: an idle-throttle glide holding 15 m/s is shallow.",
+    "+5 m (inside the hold zone): overshoot 17.7%, max alpha 8.7 deg; the altitude PI's zero causes the overshoot, as in the course loop.",
+    "Bank roll-in costs altitude: peak dip 1.51 m at 30 deg and 3.24 m at 45 deg, recovered in ~10 s; held to 0.03 m in the steady 45 deg turn, max alpha 8.7 deg.",
+    "Turbulence W20 = 8 m/s over the whole run: altitude RMS 1.27 m (peak 2.57 m), airspeed RMS 1.2 m/s (peak 3.24 m/s)."
+  ],
+  "figures": [
+    "p4_altitude_loop.png"
+  ]
+}

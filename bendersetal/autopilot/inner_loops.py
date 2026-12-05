@@ -116,6 +116,16 @@ class _PID:
     def reset(self):
         self.integral = 0.0
 
+    def track(self, u, error, rate=0.0):
+        """Set the integrator so the loop's output would equal u now (bumpless transfer).
+
+        Used while another source drives the output (e.g. full throttle in the climb
+        zone), so the loop takes over without a jump.
+        """
+        g = self.g
+        if g.ki != 0:
+            self.integral = (u - self.u_ff - g.kp * error + g.kd * rate) / g.ki
+
     def update(self, error, rate, u_min, u_max):
         g = self.g
         u_unsat = self.u_ff + g.kp * error + g.ki * self.integral - g.kd * rate
@@ -164,8 +174,12 @@ class InnerLoops:
         """Largest |aileron| that keeps both elevons within limits for this elevator."""
         return float(max(0.0, min(AILERON_MAX, ELEVON_MAX - elevator, elevator - ELEVON_MIN)))
 
-    def action(self, state, phi_c, theta_c, va_c):
-        """state: PaperPyFly.state (or anything with the same keys and .value)."""
+    def action(self, state, phi_c, theta_c, va_c, throttle_c=None):
+        """state: PaperPyFly.state (or anything with the same keys and .value).
+
+        throttle_c: if given, overrides the airspeed loop (climb/descent zones of the
+        longitudinal state machine); the airspeed loop tracks it for a bumpless return.
+        """
         s = state
         phi, theta, va = s["roll"].value, s["pitch"].value, s["Va"].value
         p, q = s["omega_p"].value, s["omega_q"].value
@@ -175,7 +189,11 @@ class InnerLoops:
         a_lim = self.aileron_limit(d_e)
         phi_ref = self._shape_roll(phi_c, phi)
         d_a = self.roll.update(phi_ref - phi, p, -a_lim, a_lim)
-        d_t = self.airspeed.update(va_c - va, 0.0, 0.0, 1.0)
+        if throttle_c is None:
+            d_t = self.airspeed.update(va_c - va, 0.0, 0.0, 1.0)
+        else:
+            d_t = float(np.clip(throttle_c, 0.0, 1.0))
+            self.airspeed.track(d_t, va_c - va)
 
         self.last = {"phi_c": phi_c, "phi_ref": phi_ref, "theta_c": theta_c, "va_c": va_c,
                      "elevator": d_e, "aileron": d_a, "throttle": d_t, "aileron_limit": a_lim}

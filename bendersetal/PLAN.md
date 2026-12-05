@@ -335,6 +335,7 @@ The control loop runs at the sim step (dt = 0.01 s). Gains are designed with `py
 |---|---|---|
 | P2 Roll loop | PASS | ±30° steps: rise 0.45 s, overshoot ~10%, steady-state error < 0.02°, settling ~2.9 s. 45° step: rise 0.49 s. Roll held to 0.5–0.7° RMS in Dryden turbulence (W20 = 8 m/s). Bundled loop for comparison: rise 2.36 s, 1.3° steady-state error. Run with `.venv/bin/python bendersetal/phase1/p2_roll_loop.py` (about 1 min); results in `phase1/results/p2.json` and `p2_roll_loop.png`. |
 | P3 Course loop | PASS | ±90° steps: rise 2.6 s, overshoot 8.8%, settle 8.7 s, peak bank 44° (φ_c saturates). Separation 9.9× (roll bandwidth 3.17 rad/s, course ω_n 0.32). Linear margins: GM 18.5 dB, PM 60°. 30° steps overshoot 22% and settle in 12 s. Run with `.venv/bin/python bendersetal/phase1/p3_course_loop.py` (about 2 min); results in `phase1/results/p3.json` and `p3_course_loop.png`. |
+| P4 Altitude and airspeed | PASS | +30 m: settles in 6.8 s, overshoot 1.6%, max α 4.9° (stall 12.7°), pitch peaks 23.1° (limit 25°), airspeed peaks 16.9 m/s at full throttle. Level hold after ±30 m and +5 m steps within 0.03 m and 0.01 m/s. −30 m takes 38 s (idle-throttle glide). Run with `.venv/bin/python bendersetal/phase1/p4_altitude_loop.py` (about 2 min); results in `phase1/results/p4.json` and `p4_altitude_loop.png`. |
 
 #### Finding: PyFly's X8 inertia tensor is not physically realisable
 
@@ -365,6 +366,26 @@ PyFly's values (Gryte's X8 model) are J_x = 1.229, J_y = 0.170, J_z = 0.881, J_x
   - Every roll-in briefly stalls the course at about +22° while sideslip swings from −14° to +29°: the dutch roll from P2, now visible in course.
   - In 5 m/s wind, a single 90° step shows little difference between eq. 16 and eq. 17 (overshoot 17.9% vs 18.6%). The crab-angle comparison belongs to P7.
 - **Code:** `autopilot/course_loop.py` (CourseLoop, gain design, open-loop model), `autopilot/signals.py` (course, ground speed, altitude rate from PyFly state), `phase1/harness.py` (course-step flights with a test-only altitude hold, shared with P5).
+
+#### Longitudinal design (altitude and airspeed)
+
+- **State machine** (Beard ch. 6.5, without the take-off zone, since every Benders scenario starts airborne). On the altitude error e_h = h_c − h with a ±10 m hold zone:
+  - **CLIMB** (e_h > 10 m): full throttle; pitch holds airspeed.
+  - **DESCEND** (e_h < −10 m): idle throttle; pitch holds airspeed.
+  - **HOLD**: pitch holds altitude; throttle holds airspeed (the bundled throttle loop, now with trim feed-forward).
+
+  Holding airspeed with pitch outside the hold zone is what prevents stalls and overspeed on large altitude changes. Mode switches are bumpless: the loop that takes over starts from the last pitch command, and the throttle loop tracks the override while it is inactive.
+- **Models:** the bundled pitch loop is fast but lightly damped (closed-loop poles −4.1 ± 15.4j, ζ ≈ 0.26, bandwidth about 22 rad/s, DC gain 1). At fixed throttle, airspeed barely self-regulates (a_V1 ≈ 0); throttle authority is about 2.6 m/s² per unit throttle.
+- **Gains** (Beard ch. 6, h ≈ V_a θ / s and V̇_a ≈ −g θ):
+  - Altitude: ω_n = 0.3, ζ = 1, giving k_p = 0.040 rad/m and k_i = 0.006. Faster gains (0.5) push α to 10.8° on small steps, close to stall.
+  - Airspeed-with-pitch: ω_n = 0.6, giving k_p = −0.122 rad/(m/s) and k_i = −0.037. Faster gains drive pitch to its 25° limit in climbs.
+  - θ_c limits [−20°, +25°]: climbs at γ_max (about 20°, T2) need θ ≈ 23°.
+- **Behaviour to expect:**
+  - Small steps inside the hold zone overshoot about 18% (+5 m step); the altitude PI's zero causes it, as in the course loop. Eq. 14 commands altitude continuously along climbing segments, so steps overstate this.
+  - Bank roll-in costs altitude: peak dip 1.5 m at 30° and 3.2 m at 45°, recovered in about 10 s. This will show in turns during path following.
+  - Descents are slow: an idle-throttle glide at 15 m/s descends 30 m in about 38 s. The X8 glides shallowly.
+  - Turbulence (W20 = 8 m/s): altitude RMS 1.3 m (peak 2.6 m); airspeed RMS 1.2 m/s (peak 3.2 m/s). The bundled throttle loop is slow and sometimes hits idle; retune it if airspeed matters in the turbulent scenarios.
+- **Code:** `autopilot/longitudinal.py` (LongitudinalLoop, Mode, gain design). `InnerLoops.action` takes an optional `throttle_c` override. `phase1/harness.py` gained `fly_longitudinal`.
 
 ## Open decisions
 

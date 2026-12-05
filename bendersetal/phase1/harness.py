@@ -109,3 +109,79 @@ def course_step_metrics(log, t_step, step_deg, band=0.05):
         "max_altitude_deviation_m": round(float(np.abs(h - ALT).max()), 1),
         "terminated": log["terminated"],
     }
+
+
+# ------------------------------------------------------------------ longitudinal (P4)
+
+def fly_longitudinal(altitude_gains, airspeed_pitch_gains, h_schedule=(), phi_schedule=(), duration=60.0,
+                     config=None, seed=0, **config_kw):
+    """Fly altitude steps h_schedule = [(t, delta_h_m), ...] and roll commands
+    phi_schedule = [(t, deg), ...] with the longitudinal state machine (P4).
+
+    Returns the run() log plus per-step arrays mode, theta_c, throttle (aligned with
+    log["t"][1:]).
+    """
+    from autopilot import LongitudinalLoop
+
+    tr = trim()
+    sim = PaperPyFly(config_kw=config_kw or None)
+    sim.seed(seed)
+    sim.reset(trim_state(sim, tr, alt=ALT))
+    roll_gains, _ = design_roll_gains(sim.params, VA)
+    inner = InnerLoops(sim.dt, tr, roll_gains)
+    lon = LongitudinalLoop(sim.dt, tr["pitch"], altitude_gains, airspeed_pitch_gains, config)
+    rec = {"mode": [], "theta_c": [], "throttle": []}
+
+    def controller(s, k):
+        dh = phi = 0.0
+        for t, v in h_schedule:
+            if k * s.dt >= t:
+                dh = v
+        for t, v in phi_schedule:
+            if k * s.dt >= t:
+                phi = np.radians(v)
+        h, _ = altitude_and_rate(s.state)
+        theta_c, throttle_c = lon.update(ALT + dh, h, VA, s.state["Va"].value)
+        u = inner.action(s.state, phi, theta_c, VA, throttle_c=throttle_c)
+        rec["mode"].append(lon.mode.value)
+        rec["theta_c"].append(theta_c)
+        rec["throttle"].append(u[2])
+        return u
+
+    log = run(sim, controller, duration)
+    for key, val in rec.items():
+        log[key] = np.array(val)
+    return log
+
+
+def altitude_step_metrics(log, t_step, dh, hold_window=10.0):
+    """Overshoot and settling (to max(1 m, 5%)) of an altitude step; hold errors over the
+    last hold_window seconds; envelope extremes after the step."""
+    t = log["t"]
+    h = -log["position_d"] - ALT
+    after = t >= t_step
+    tt, y = t[after] - t_step, h[after]
+    tol = max(1.0, 0.05 * abs(dh))
+    outside = np.where(np.abs(y - dh) > tol)[0]
+    if len(outside) == 0:
+        settle = 0.0
+    elif outside[-1] + 1 < len(tt):
+        settle = float(tt[outside[-1] + 1])
+    else:
+        settle = None
+    tail = tt >= tt[-1] - hold_window
+    va = log["Va"][after]
+    mode = log["mode"]
+    return {
+        "overshoot_pct": 0.0 if dh == 0 else round(100 * max(0.0, float((y / dh).max()) - 1), 1),
+        "settling_time_s": None if settle is None else round(settle, 1),
+        "hold_altitude_error_m": round(float(np.abs(y[tail] - dh).max()), 2),
+        "hold_airspeed_error_mps": round(float(np.abs(va[tail] - VA).max()), 2),
+        "airspeed_range_mps": [round(float(va.min()), 2), round(float(va.max()), 2)],
+        "max_alpha_deg": round(float(np.degrees(log["alpha"][after].max())), 1),
+        "pitch_range_deg": [round(float(np.degrees(log["pitch"][after].min())), 1),
+                            round(float(np.degrees(log["pitch"][after].max())), 1)],
+        "throttle_range": [round(float(log["throttle"].min()), 3), round(float(log["throttle"].max()), 3)],
+        "mode_switches": int(np.sum(mode[1:] != mode[:-1])),
+        "terminated": log["terminated"],
+    }
