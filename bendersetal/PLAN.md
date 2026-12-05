@@ -545,9 +545,39 @@ The paper's level-flight (Fig. 7) and climbing (Fig. 9–12) scenarios are fixed
 **Reproduced:** flight times across the whole grid (matching wind within 0.2–2.5%; mismatched winds −35% to +46% against the paper's −37% to +37%); the headwind plan's errors (matching-wind case 1.31 m vs the paper's 1.3 m); the headwind plan flown in tailwind failing to reach the target altitude (94 m; the paper's Fig. 9 shows about 88 m); altitude tracking best with matching wind (RMS e_h 1.8 m vs 4.9 m no wind, 9.9 m tailwind).
 **Not reproduced:** for the detour plan, the paper's headwind flight has large errors (8.3 / 38.5 m, "the UAV flies temporarily in tailwind during the full turn"), while ours stays at 3.2 / 12.2 m, and our matching-wind flight is not the lowest of the three (3.83 m, at our guidance floor of about 3.7 m). Likely causes: our detour corners are read off the figure and our turns are planned at 40° rather than the paper's 45°, so ours are gentler; and our guidance has a higher floor, which compresses the differences.
 
+## Phase 3: wind estimation and in-flight re-planning
+
+### Estimator (`estimator/`)
+- **EKF** (`estimator/ekf.py`): the filter of [26]: state = steady wind v_s, turbulent wind v_t (NED), C_L0, C_Lα, pitot scale γ; Dryden decay of v_t (frequency separation, eq. 20–24); measurements f_z and u^b (eq. 34–35). Jacobians by central finite differences rather than transcribing eq. 25–46. Runs at 10 Hz on the paper's sensor measurements.
+- **[26]'s tuning (eq. 53–57) does not converge on PyFly** (kept as `tuning="paper"`): P₀ = 10⁻² on v_s (σ = 0.1 m/s, a prior of "no wind") with ~10⁻¹¹ process noise freezes the steady wind, while the turbulent-wind noise is large at a 0.1 s step, so v_t absorbs the whole wind (after 200 s: v_s = −0.17 m/s, v_t ≈ (−5, 0.8, −2.8)); P₀ = 10⁻⁵ pins C_L0 near 0 although PyFly's is 0.087.
+- **Re-tuned (default):** same model and frequency separation, physically consistent noise: steady-wind prior σ = 5 m/s horizontal and 0.2 m/s vertical with a slow random walk; the exact discrete Dryden noise σ²(1 − e^(−2ΔT·V/L)) on v_t; C_L0 prior σ = 0.1. A looser vertical prior (1 m/s) let a spurious −1.4 m/s steady vertical wind trade off against the lift coefficients (in level flight α hardly changes).
+- **Performance** (scenario 1 route, 5 m/s from the north): steady wind (−4.85, 0.05, −0.01) m/s at Pos. B, an error of 0.15 m/s; (−4.90, 0.06) by 200 s. Converges within seconds (the paper's MHE takes about 100 s). Lift coefficients: C_L0 = 0.19, C_Lα = 2.5 against PyFly's 0.087 and 4.02; their combination at the trim α is right (C_L 0.33 vs 0.31), but the slope isn't observable in level flight.
+- **Oracle** (`estimator/oracle.py`): true steady wind through a 2 s delay and 20 s low-pass.
+- **Tests:** 6 in `tests/test_estimator.py`, including recovery of a known wind from synthetic model data and a test documenting the paper-tuning failure.
+
+### Re-planning at Pos. B (paper Fig. 5, 7, 8) — done
+`phase3/s3_replanning.py` (about 10 min). Part A planned without wind; at Pos. B (end of Part A, the second pass) Part B is planned with the estimate and guidance switches to it. All flights in 5 m/s wind from the north, eq. 16.
+
+| Run | Wind for Part B | Part B t_est → t_sim | Part B RMS / max e_py |
+|---|---|---|---|
+| **EKF re-plan** (the paper's setup) | (−4.85, 0.05), 0.15 m/s error | 96.6 → 98.1 s (+1.6%) | **2.71 / 9.6 m** |
+| Oracle re-plan | (−4.97, 0) | 97.2 → 98.0 s | 2.69 / 9.6 m |
+| True-wind plan | (−5, 0) | 97.4 → 98.0 s | 2.68 / 9.6 m |
+| **No re-plan** | (0, 0) | 81.8 → 101.1 s (+24%) | **4.97 / 24.3 m** |
+| Paper | estimate ≈ 5 m/s | 93 → 96 s (+3%) | 1.43 / 7.9 m |
+
+Part A (identical in every run): t_est 88.7 s → t_sim 102.2 s (+15%), 7.97 / 29.8 m (paper: 94 → 105 s, 5 / 19.6 m). Re-planning happens at t = 102.2 s (paper: 105 s).
+
+**Reproduced:** the paper's central claim. Re-planning with the in-flight wind estimate removes the tailwind-turn excursion (−24 m without re-planning) and cuts Part B's RMS error from 4.97 m to 2.71 m (1.8×), and brings t_sim to within 1.6% of t_est (vs +24% without). The EKF estimate is good enough that re-planning with it matches re-planning with the true wind (2.71 vs 2.68 m). Against Part A, Part B's error is 2.9× lower (paper: from 5 m to 1.4 m, 3.5×).
+**Differences:** absolute errors about 1.6–1.9× the paper's (our guidance floor, P6); our EKF converges much faster than the paper's MHE (the re-tuned prior allows a large wind from the start), so estimation quality is not the limiting factor here, unlike the paper's Fig. 8 where convergence takes about 100 s.
+
+### Not done in Phase 3
+- **Full MHE** ([25] / the JIRS version): not needed, since the EKF's estimate already matches the true-wind result; build only if Fig. 8's convergence behaviour itself must be reproduced.
+- **Turbulence**: all Phase 3 flights are in steady wind. The EKF's turbulence states are exercised only by sensor noise and model error so far; Phase 4 flies with Dryden turbulence.
+
 ## Open decisions
 
 - **Implementation route:** Route D, hybrid (chosen; see above).
-- **Estimator fidelity:** oracle → EKF (recommended start) vs. full MHE. Both are now specified well enough to build: the EKF from [26], the MHE from the journal version of [25] (see "Estimator sources").
+- **Estimator fidelity:** oracle → EKF (recommended start) vs. full MHE. **Phase 3 finding:** the re-tuned EKF's re-planning result matches the true wind's, so the MHE is recommended only if Fig. 8's convergence behaviour itself must be reproduced. Both are now specified well enough to build: the EKF from [26], the MHE from the journal version of [25] (see "Estimator sources").
 - **Planner fidelity:** trochoidal waypoints, adding a roadmap only for the obstacle scenario (recommended) vs. a full free-space roadmap throughout. [4] and [5] now specify the roadmap at the algorithm level (see "Planner sources"); its numeric parameters are still ours to choose.
 - **Trochoids:** write from eq. 1–3 vs. wrap castacks/trochoids. Decide after checking whether it has Python bindings.

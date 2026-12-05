@@ -1,0 +1,136 @@
+{
+  "scenario": "level flight with in-flight re-planning at Pos. B (Fig. 5, 7, 8)",
+  "runs": {
+    "ekf_replan": {
+      "t_replan_s": 102.24000000000001,
+      "estimate_used_mps": [
+        -4.854339160193059,
+        0.05054882251960633
+      ],
+      "finished": true,
+      "terminated": null,
+      "A": {
+        "t_est": 88.7,
+        "t_sim": 102.24000000000001,
+        "rms": 7.97,
+        "max": 29.8
+      },
+      "B": {
+        "t_est": 96.6,
+        "t_sim": 98.11,
+        "rms": 2.71,
+        "max": 9.6
+      },
+      "ekf_estimate_at_B_mps": [
+        -4.854,
+        0.051,
+        -0.014
+      ],
+      "ekf_error_at_B_mps": 0.154
+    },
+    "oracle_replan": {
+      "t_replan_s": 102.24000000000001,
+      "estimate_used_mps": [
+        -4.967226713669764,
+        0.0
+      ],
+      "finished": true,
+      "terminated": null,
+      "A": {
+        "t_est": 88.7,
+        "t_sim": 102.24000000000001,
+        "rms": 7.97,
+        "max": 29.8
+      },
+      "B": {
+        "t_est": 97.2,
+        "t_sim": 98.02,
+        "rms": 2.69,
+        "max": 9.6
+      },
+      "ekf_estimate_at_B_mps": [
+        -4.854,
+        0.051,
+        -0.014
+      ],
+      "ekf_error_at_B_mps": 0.154
+    },
+    "no_replan": {
+      "t_replan_s": 102.24000000000001,
+      "estimate_used_mps": [
+        0.0,
+        0.0
+      ],
+      "finished": true,
+      "terminated": null,
+      "A": {
+        "t_est": 88.7,
+        "t_sim": 102.24000000000001,
+        "rms": 7.97,
+        "max": 29.8
+      },
+      "B": {
+        "t_est": 81.8,
+        "t_sim": 101.09,
+        "rms": 4.97,
+        "max": 24.3
+      },
+      "ekf_estimate_at_B_mps": [
+        -4.854,
+        0.051,
+        -0.014
+      ],
+      "ekf_error_at_B_mps": 0.154
+    },
+    "truth_replan": {
+      "t_replan_s": 102.24000000000001,
+      "estimate_used_mps": [
+        -5.0,
+        0.0
+      ],
+      "finished": true,
+      "terminated": null,
+      "A": {
+        "t_est": 88.7,
+        "t_sim": 102.24000000000001,
+        "rms": 7.97,
+        "max": 29.8
+      },
+      "B": {
+        "t_est": 97.4,
+        "t_sim": 97.99,
+        "rms": 2.68,
+        "max": 9.6
+      },
+      "ekf_estimate_at_B_mps": [
+        -4.854,
+        0.051,
+        -0.014
+      ],
+      "ekf_error_at_B_mps": 0.154
+    }
+  },
+  "paper": {
+    "t_replan_s": 105,
+    "estimate_at_B_mps": 5.0,
+    "A": {
+      "rms": 5.0,
+      "max": 19.6,
+      "t_est": 94,
+      "t_sim": 105
+    },
+    "B": {
+      "rms": 1.43,
+      "max": 7.9,
+      "t_est": 93,
+      "t_sim": 96
+    },
+    "fig5_rms_before_after_m": [
+      5.0,
+      1.4
+    ]
+  },
+  "figures": [
+    "s3_replanning.png"
+  ]
+}

@@ -225,11 +225,13 @@ def fly_autopilot(command, duration, wind=(0.0, 0.0, 0.0), yaw=0.0, alt=ALT, pos
 # ------------------------------------------------------------------ guided flight (P6+)
 
 def fly_guided(waypoints, duration, wind=(0.0, 0.0, 0.0), crab_compensation=True, sensors=True,
-               seed=0, sensor_seed=0, va_c=VA, start_offset=(0.0, 0.0, 0.0), **config_kw):
+               seed=0, sensor_seed=0, va_c=VA, start_offset=(0.0, 0.0, 0.0), observer=None, **config_kw):
     """Fly the full guidance + autopilot along NED waypoints from the first waypoint,
     heading along the first segment (plus start_offset in NED, metres).
 
-    One measurement per step feeds both guidance and autopilot. Returns the run() log
+    One measurement per step feeds both guidance and autopilot. observer(t, sim, meas), if
+    given, is called every step with the same measurement (e.g. a wind estimator); it can't
+    change the flight. Returns the run() log
     plus per-step arrays (aligned with log["t"][1:]): e_py, e_h, chi, chi_c, chi_d,
     segment, mode, phi_c, zeta, finished; and log["t_finished"] (None if not reached).
     """
@@ -254,6 +256,8 @@ def fly_guided(waypoints, duration, wind=(0.0, 0.0, 0.0), crab_compensation=True
 
     def controller(s, k):
         m = meas.measure(s)
+        if observer is not None:
+            observer(k * s.dt, s, m)
         chi_c, h_c, va = guide.command(m)
         u = ap.action(m, chi_c, h_c, va)
         for key in keys_g:
