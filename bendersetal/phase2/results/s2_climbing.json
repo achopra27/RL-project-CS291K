@@ -1,4 +1,13 @@
 {
+  "id": "S2",
+  "status": "PASS",
+  "checks": {
+    "C1_matching_wind_time_within_5pct": true,
+    "C2_headwind_plan_reaches_target_only_in_headwind": true,
+    "C3_headwind_plan_lowest_error_with_matching_wind": true,
+    "C4_headwind_route_infeasible_for_tailwind": true,
+    "C5_all_complete": true
+  },
   "scenario": "climbing flight (Fig. 9-12), planned",
   "plans": {
     "headwind plan (Fig. 9-10)": {

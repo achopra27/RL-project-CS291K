@@ -1,4 +1,13 @@
 {
+  "id": "S5",
+  "status": "PASS",
+  "checks": {
+    "P1_gap_at_S10_detour_at_S30": true,
+    "P2_planned_clearance_ge_S": true,
+    "P3_S30_never_outside_corridor": true,
+    "P4_eq21_between_10_and_30": true,
+    "P5_all_complete": true
+  },
   "scenario": "obstacle scenario, routes chosen by the roadmap planner",
   "results": {
     "S10_plan": {
@@ -28,7 +37,7 @@
       "t_est": 57.2,
       "min_clearance_planned_m": 10.7,
       "through_gap": true,
-      "planning_time_s": 9.3,
+      "planning_time_s": 6.3,
       "nodes": 302,
       "edges": 3893,
       "expanded": 2350
@@ -94,7 +103,7 @@
       "t_est": 126.2,
       "min_clearance_planned_m": 30.2,
       "through_gap": false,
-      "planning_time_s": 14.0,
+      "planning_time_s": 10.4,
       "nodes": 259,
       "edges": 3148,
       "expanded": 5500

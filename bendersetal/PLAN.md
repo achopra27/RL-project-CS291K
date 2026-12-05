@@ -474,7 +474,7 @@ P6 and P7 PASS (`.venv/bin/python bendersetal/phase1/p6_p7_fig7.py`, about 5 min
 
 #### Running everything
 
-`.venv/bin/python bendersetal/phase1/run_all.py` (about 30 min) runs the unit tests and every phase-1 check in fresh processes, then compares each regenerated `results/*.json` with the version committed at HEAD. On the last run, check_sim, P2, P4 and P5 reproduced their committed results exactly; P3 differed only through the 42° cap, and a second P3 run was byte-identical.
+`.venv/bin/python bendersetal/run_all.py [--phases 1 2 3 4]` (phase 1 about 30 min; phases 2–4 about 40 min) runs the unit tests and every check of the selected phases in fresh processes (it moved here from `phase1/` when phases 2–4 got checks), then compares each regenerated `results/*.json` with the version committed at HEAD. On the last run, check_sim, P2, P4 and P5 reproduced their committed results exactly; P3 differed only through the 42° cap, and a second P3 run was byte-identical.
 
 ## Phase 2: planning with known wind
 
@@ -623,6 +623,35 @@ Planning times are 9–14 s in Python (the paper: 0.3–2.6 s). Shortcutting red
 - **Our S = 10 m flights leave the corridor even without turbulence** (max 13.8–14.1 m; the paper's 9.3 m stays inside). The excursions are at tailwind turns (the first south-west turn and the turn out of the gap), our guidance's known turn lag. Closest approach to an obstacle is 1–2.4 m: in a real aircraft this route would be unsafe even in steady wind.
 - **Eq. 20 uses our ΔL = 30 m** (paper 12 m) and γ_max = 20.27° (PyFly). With our ΔL the tolerance is close to the steady 10 m/s crosswind on the east-west legs, so "time above tolerance" is long even without turbulence (4.5–12 s).
 - Flight-time differences don't show the paper's +11–12% on S = 30 m (163 vs 146 s); ours are −6% to +2%.
+
+## The GNC system and system-level checks
+
+### `gnc/`: the paper's Fig. 3 as one closed loop
+- `gnc.Mission` = a list of `gnc.Segment`s. A segment is a corner route (`planner.plan`) or a start/goal search through obstacles (`planner.plan_route`), with a **wind source** for its planning: `"zero"`, `"fixed"` (given wind) or `"estimate"` (the estimator's steady horizontal wind at that moment).
+- `gnc.GNC.step(measurement, t, true_wind)`: wind estimator (EKF at 10 Hz, or oracle, or none) → when the current path is finished, plan the next segment with its wind source (**the re-planning event**; the paper re-plans at Pos. B) → path manager / path following → autopilot → actuator commands. `GNC.plans` records each segment's path, wind used, planning time and t_est.
+- `gnc.fly_mission(mission, duration, wind, estimator, ...)`: one runner (sim, sensors, logging) for every scenario.
+- **Equivalence check:** through `GNC`, the Phase 3 EKF re-planning flight reproduces the earlier hand-wired result exactly (re-plan at 102.24 s, estimate (−4.8543, 0.0505) m/s, Part A 7.97 / 29.8 m, Part B 2.71 / 9.6 m); S2, S3, S4 and S5 results are identical to their committed versions after conversion; S1 (now two segments instead of one joined path) is unchanged to rounding.
+- **Tests:** 6 in `tests/test_gnc.py` (wind sources, re-planning with the estimate at that moment, error cases).
+
+### Pass/fail checks for phases 2–4
+Each scenario script now writes `status` and `checks` to its JSON. The checks encode **the paper's claimed patterns**, not its exact numbers (ours differ by the guidance floor; see P6). All pass.
+
+| Script | Checks |
+|---|---|
+| S1 level flight | L1 Part B (wind-aware plan) within 5% of t_est in wind · L2 Part A (no-wind plan) ≥ 5% longer · L3 Part B RMS ≤ 0.6× Part A · L4 eq. 16 ≤ eq. 17 in both parts · L5 all complete |
+| S2 climbing | C1 matching wind within 5% of t_est, both plans · C2 headwind plan reaches 110 m in headwind, misses it by > 5 m in tailwind · C3 headwind plan's matching-wind flight has the lowest RMS · C4 headwind route planned for tailwind is infeasible · C5 all complete. **Not checked:** the detour plan's error ordering, which we don't reproduce. |
+| S3 re-planning | R1 EKF error at Pos. B ≤ 0.5 m/s · R2 re-planning beats no re-planning (RMS ≤ 0.75×, lower peak) · R3 EKF within 10% of true-wind re-planning · R4 Part B within 5% of t_est · R5 all complete |
+| S4 obstacle routes (figures) | O1 planned clearance ≥ S · O2 S = 30 m never outside its corridor, ≥ 15 m clearance · O3 S = 10 m leaves its corridor in turbulence · O4 eq. 21: 30 m is enough · O5 all complete |
+| S5 obstacle routes (planner) | P1 planner picks the gap at S = 10 m and the detour at S = 30 m · P2 planned clearance ≥ S · P3 S = 30 m never outside its corridor · P4 eq. 21 asks for 10 m < S ≤ 30 m · P5 all complete |
+
+`bendersetal/run_all.py --phases 2 3 4` runs them (about 40 min); `--phases 1` the phase-1 checks (about 30 min).
+
+### Still missing from the paper's structure
+- **Bank-angle smoothing** ([4] §IV-C2): not implemented.
+- **Turn-straight-turn fallback** (S&P §IV) for near-reversal corners: the planner raises instead.
+- **3D roadmap:** the climbing scenario's detour is taken from Fig. 12, not found by search.
+- **Turbulence-intensity estimation:** claimed by the paper but not specified.
+- **MHE** (optional): the EKF re-plans as well as the true wind.
 
 ## Open decisions
 

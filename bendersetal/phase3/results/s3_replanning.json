@@ -1,113 +1,123 @@
 {
-  "scenario": "level flight with in-flight re-planning at Pos. B (Fig. 5, 7, 8)",
+  "id": "S3",
+  "name": "in-flight re-planning at Pos. B (Fig. 5, 7, 8)",
+  "status": "PASS",
+  "checks": {
+    "R1_ekf_error_at_B_le_0.5": true,
+    "R2_replan_beats_no_replan": true,
+    "R3_ekf_within_10pct_of_truth": true,
+    "R4_partB_time_within_5pct": true,
+    "R5_all_complete": true
+  },
   "runs": {
     "ekf_replan": {
-      "t_replan_s": 102.24000000000001,
-      "estimate_used_mps": [
-        -4.854339160193059,
-        0.05054882251960633
-      ],
       "finished": true,
       "terminated": null,
       "A": {
         "t_est": 88.7,
-        "t_sim": 102.24000000000001,
+        "t_sim": 102.24,
+        "t_diff_pct": 15.2,
         "rms": 7.97,
-        "max": 29.8
+        "max": 29.8,
+        "wind_used": [
+          0.0,
+          0.0
+        ]
       },
       "B": {
         "t_est": 96.6,
         "t_sim": 98.11,
+        "t_diff_pct": 1.6,
         "rms": 2.71,
-        "max": 9.6
+        "max": 9.6,
+        "wind_used": [
+          -4.854339160193059,
+          0.05054882251960633
+        ]
       },
-      "ekf_estimate_at_B_mps": [
-        -4.854,
-        0.051,
-        -0.014
-      ],
+      "t_replan_s": 102.24000000000001,
       "ekf_error_at_B_mps": 0.154
     },
     "oracle_replan": {
-      "t_replan_s": 102.24000000000001,
-      "estimate_used_mps": [
-        -4.967226713669764,
-        0.0
-      ],
       "finished": true,
       "terminated": null,
       "A": {
         "t_est": 88.7,
-        "t_sim": 102.24000000000001,
+        "t_sim": 102.24,
+        "t_diff_pct": 15.2,
         "rms": 7.97,
-        "max": 29.8
+        "max": 29.8,
+        "wind_used": [
+          0.0,
+          0.0
+        ]
       },
       "B": {
         "t_est": 97.2,
         "t_sim": 98.02,
+        "t_diff_pct": 0.8,
         "rms": 2.69,
-        "max": 9.6
+        "max": 9.6,
+        "wind_used": [
+          -4.967226713669764,
+          0.0
+        ]
       },
-      "ekf_estimate_at_B_mps": [
-        -4.854,
-        0.051,
-        -0.014
-      ],
-      "ekf_error_at_B_mps": 0.154
+      "t_replan_s": 102.24000000000001
     },
     "no_replan": {
-      "t_replan_s": 102.24000000000001,
-      "estimate_used_mps": [
-        0.0,
-        0.0
-      ],
       "finished": true,
       "terminated": null,
       "A": {
         "t_est": 88.7,
-        "t_sim": 102.24000000000001,
+        "t_sim": 102.24,
+        "t_diff_pct": 15.2,
         "rms": 7.97,
-        "max": 29.8
+        "max": 29.8,
+        "wind_used": [
+          0.0,
+          0.0
+        ]
       },
       "B": {
         "t_est": 81.8,
         "t_sim": 101.09,
+        "t_diff_pct": 23.6,
         "rms": 4.97,
-        "max": 24.3
+        "max": 24.3,
+        "wind_used": [
+          0.0,
+          0.0
+        ]
       },
-      "ekf_estimate_at_B_mps": [
-        -4.854,
-        0.051,
-        -0.014
-      ],
-      "ekf_error_at_B_mps": 0.154
+      "t_replan_s": 102.24000000000001
     },
     "truth_replan": {
-      "t_replan_s": 102.24000000000001,
-      "estimate_used_mps": [
-        -5.0,
-        0.0
-      ],
       "finished": true,
       "terminated": null,
       "A": {
         "t_est": 88.7,
-        "t_sim": 102.24000000000001,
+        "t_sim": 102.24,
+        "t_diff_pct": 15.2,
         "rms": 7.97,
-        "max": 29.8
+        "max": 29.8,
+        "wind_used": [
+          0.0,
+          0.0
+        ]
       },
       "B": {
         "t_est": 97.4,
         "t_sim": 97.99,
+        "t_diff_pct": 0.6,
         "rms": 2.68,
-        "max": 9.6
+        "max": 9.6,
+        "wind_used": [
+          -5.0,
+          0.0
+        ]
       },
-      "ekf_estimate_at_B_mps": [
-        -4.854,
-        0.051,
-        -0.014
-      ],
-      "ekf_error_at_B_mps": 0.154
+      "t_replan_s": 102.24000000000001
     }
   },
   "paper": {
@@ -124,11 +134,7 @@
       "max": 7.9,
       "t_est": 93,
       "t_sim": 96
-    },
-    "fig5_rms_before_after_m": [
-      5.0,
-      1.4
-    ]
+    }
   },
   "figures": [
     "s3_replanning.png"

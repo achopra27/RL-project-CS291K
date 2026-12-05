@@ -1,4 +1,4 @@
-"""Run every phase-1 check, then confirm the results reproduce the committed ones.
+"""Run every check (phases 1-4), then confirm the results reproduce the committed ones.
 
 Each script runs in a fresh process (no shared state between checks). Afterwards the
 regenerated results/*.json are compared with the versions committed in git HEAD: any
@@ -7,8 +7,8 @@ of randomness. Wall-clock timing fields (wall_*) are ignored. Figures (PNG) are 
 compared, since their bytes can change with the matplotlib build even when the data is
 identical.
 
-Usage: .venv/bin/python bendersetal/phase1/run_all.py [--no-reproducibility]
-Takes about 30 minutes.
+Usage: .venv/bin/python bendersetal/run_all.py [--phases 1 2 3 4] [--no-reproducibility]
+Phase 1 takes about 30 minutes, phases 2-4 about 40 together.
 """
 import json
 import subprocess
@@ -17,18 +17,23 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-REPO = HERE.parent.parent
-TESTS = HERE.parent / "tests"
+REPO = HERE.parent
+TESTS = HERE / "tests"
 
-CHECKS = [
-    ("check_sim.py", "results/check_sim.json"),
-    ("p2_roll_loop.py", "results/p2.json"),
-    ("p3_course_loop.py", "results/p3.json"),
-    ("p4_altitude_loop.py", "results/p4.json"),
-    ("p5_crosswind.py", "results/p5.json"),
-    ("verify_integration.py", "results/verify_integration.json"),
-    ("p6_p7_fig7.py", "results/p6_p7.json"),
-]
+CHECKS = {  # phase -> [(script, result json)], paths relative to bendersetal/
+    1: [("phase1/check_sim.py", "phase1/results/check_sim.json"),
+        ("phase1/p2_roll_loop.py", "phase1/results/p2.json"),
+        ("phase1/p3_course_loop.py", "phase1/results/p3.json"),
+        ("phase1/p4_altitude_loop.py", "phase1/results/p4.json"),
+        ("phase1/p5_crosswind.py", "phase1/results/p5.json"),
+        ("phase1/verify_integration.py", "phase1/results/verify_integration.json"),
+        ("phase1/p6_p7_fig7.py", "phase1/results/p6_p7.json")],
+    2: [("phase2/s1_level_flight.py", "phase2/results/s1_level_flight.json"),
+        ("phase2/s2_climbing.py", "phase2/results/s2_climbing.json")],
+    3: [("phase3/s3_replanning.py", "phase3/results/s3_replanning.json")],
+    4: [("phase4/s4_obstacles.py", "phase4/results/s4_obstacles.json"),
+        ("phase4/s5_roadmap.py", "phase4/results/s5_roadmap.json")],
+}
 
 
 def status_of(json_path):
@@ -55,8 +60,20 @@ def committed_json(rel):
     return json.loads(out.stdout) if out.returncode == 0 else None
 
 
+def selected_phases(argv):
+    if "--phases" not in argv:
+        return sorted(CHECKS)
+    out = []
+    for a in argv[argv.index("--phases") + 1:]:
+        if a.startswith("--"):
+            break
+        out.append(int(a))
+    return out
+
+
 def main():
     check_repro = "--no-reproducibility" not in sys.argv
+    phases = selected_phases(sys.argv)
     rows, ok = [], True
 
     t0 = time.perf_counter()
@@ -65,7 +82,7 @@ def main():
     rows.append(("unit tests", "PASS" if r.returncode == 0 else "FAIL", summary, time.perf_counter() - t0))
     ok &= r.returncode == 0
 
-    for script, rel in CHECKS:
+    for script, rel in [c for ph in phases for c in CHECKS[ph]]:
         t0 = time.perf_counter()
         r = subprocess.run([sys.executable, str(HERE / script)], cwd=REPO, capture_output=True, text=True)
         wall = time.perf_counter() - t0

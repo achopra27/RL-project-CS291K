@@ -12,6 +12,15 @@ lateral wind (Fig. 14):
 with gamma_max = 20.27 deg (PyFly, T2; the paper's "w_y < 14 m/s" implies ~21 deg) and our
 dL = 30 m (paper 12 m).
 
+Flown through the GNC loop (gnc/) as single-segment missions planned with the true wind.
+
+Checks:
+  O1  both planned paths keep clearance >= S
+  O2  S = 30 m: never outside the corridor (every flight), closest approach >= 15 m
+  O3  S = 10 m: outside the corridor in at least one turbulent flight (10 m isn't enough)
+  O4  eq. 21: the largest S = 10 m turbulent max e_py is <= 30 m (30 m is enough)
+  O5  every flight completes without termination
+
 Usage: .venv/bin/python bendersetal/phase4/s4_obstacles.py
 Writes results/s4_obstacles.json and .png next to this file.
 """
@@ -26,14 +35,16 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "phase1"))
-sys.path.insert(0, str(HERE))
-from harness import VA, fly_guided  # noqa: E402
+ROOT = HERE.parent
+for p in (ROOT, ROOT / "phase0", HERE):
+    sys.path.insert(0, str(p))
 from common import to_jsonable  # noqa: E402
+from gnc import Mission, Segment, fly_mission  # noqa: E402
 from guidance import LOS_DISTANCE  # noqa: E402
 from obstacle_scenario import ALTITUDE, OBSTACLES, PAPER, ROUTE_S10, ROUTE_S30, W20, WIND, distance_to_obstacles  # noqa: E402
 from planner import plan  # noqa: E402
 
+VA = 15.0
 RESULTS = HERE / "results"
 GAMMA_MAX = np.radians(20.27)
 SEEDS = (0, 1, 2)
@@ -84,9 +95,10 @@ def main():
         plans[rname] = p
         res[f"{rname}_planned"] = {"t_est": round(p.t_total, 1),
                                    "min_clearance_planned_m": round(float(distance_to_obstacles(p.waypoints[:, :2]).min()), 1)}
+        mission = Mission([Segment(corners=route, wind_source="fixed", wind=WIND, name=rname)])
         runs = [("no_turbulence", 0, {})] + [(f"turbulence_seed{s}", s, TURB) for s in SEEDS]
         for cname, seed, cfg in runs:
-            lg = fly_guided(p.waypoints, dur, wind=(*WIND, 0.0), seed=seed, **cfg)
+            lg, _ = fly_mission(mission, dur, wind=(*WIND, 0.0), estimator=None, seed=seed, **cfg)
             logs[(rname, cname)] = lg
             m = metrics(lg, p, S)
             res[f"{rname}_{cname}"] = m
@@ -96,7 +108,21 @@ def main():
                                            for k in ("rms_e_py", "max_e_py", "min_clearance_flown_m", "time_outside_corridor_s",
                                                      "time_lateral_wind_above_tolerance_s") if all(r[k] is not None for r in turb)}
 
-    out = {"scenario": "obstacle scenario (Fig. 13-16), routes from the figures", "obstacles": OBSTACLES,
+    flights = {k: v for k, v in res.items() if k.endswith(("no_turbulence",)) or "_seed" in k}
+    s10_turb = [res[f"S10_turbulence_seed{s}"] for s in SEEDS]
+    s30 = [v for k, v in flights.items() if k.startswith("S30")]
+    checks = {
+        "O1_planned_clearance_ge_S": res["S10_planned"]["min_clearance_planned_m"] >= 10.0
+        and res["S30_planned"]["min_clearance_planned_m"] >= 30.0,
+        "O2_S30_never_outside_corridor": all(m["time_outside_corridor_s"] == 0 and m["min_clearance_flown_m"] >= 15.0 for m in s30),
+        "O3_S10_leaves_corridor_in_turbulence": any(m["time_outside_corridor_s"] > 0 for m in s10_turb),
+        "O4_eq21_S30_enough": max(m["max_e_py"] for m in s10_turb) <= 30.0,
+        "O5_all_complete": all(m["finished"] and m["terminated"] is None for m in flights.values()),
+    }
+    status = "PASS" if all(checks.values()) else "FAIL"
+    print(f"[{status}] S4  checks={checks}")
+    out = {"id": "S4", "status": status, "checks": checks,
+           "scenario": "obstacle scenario (Fig. 13-16), routes from the figures", "obstacles": OBSTACLES,
            "results": res, "paper": PAPER, "figures": ["s4_obstacles.png"]}
     RESULTS.mkdir(exist_ok=True)
     (RESULTS / "s4_obstacles.json").write_text(json.dumps(to_jsonable(out), indent=2, default=str))

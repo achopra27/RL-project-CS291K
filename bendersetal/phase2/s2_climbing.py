@@ -5,7 +5,17 @@ eq. 16, sensor noise, Va 15 m/s). This is the grid of the paper's Tables III-IV:
   headwind plan (Fig. 9-10): direct route, planned for 6 m/s from the north
   tailwind plan (Fig. 11-12): route with the paper's detour, planned for 6 m/s from the south
 Reported per flight: t_est, t_sim, RMS and peak cross-track error, altitude tracking,
-and the altitude reached at the end of the path (the target is 110 m).
+and the altitude reached at the end of the path (the target is 110 m). Flown through the
+GNC loop (gnc/) as single-segment missions planned with the stated wind.
+
+Checks (the paper's pattern, Tables III-IV and Fig. 9):
+  C1  matching wind: |t_sim - t_est| <= 5% for both plans
+  C2  the headwind plan reaches 110 m in headwind but misses it (by > 5 m) in tailwind
+  C3  headwind plan: the matching (headwind) flight has the lowest RMS e_py of the three
+  C4  the headwind route planned for tailwind is infeasible (why the paper detours)
+  C5  every flight completes without termination
+Not checked: the paper's error ordering for the detour plan, which we don't reproduce
+(PLAN.md, "Scenario 2").
 
 Usage: .venv/bin/python bendersetal/phase2/s2_climbing.py
 Writes results/s2_climbing.json and .png next to this file.
@@ -21,11 +31,12 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "phase1"))
-sys.path.insert(0, str(HERE))
-from harness import fly_guided  # noqa: E402  (also puts bendersetal/ and phase0/ on sys.path)
+ROOT = HERE.parent
+for p in (ROOT, ROOT / "phase0", HERE):
+    sys.path.insert(0, str(p))
 from common import to_jsonable  # noqa: E402
 from climb_routes import H1, HEADWIND, HEADWIND_ROUTE, TAILWIND, TAILWIND_ROUTE  # noqa: E402
+from gnc import Mission, Segment, fly_mission  # noqa: E402
 from planner import plan  # noqa: E402
 
 RESULTS = HERE / "results"
@@ -77,8 +88,9 @@ def main():
     for pname, (route, pwind, _) in PLANS.items():
         p = plan(route, wind=pwind)
         plans[pname] = p
+        mission = Mission([Segment(corners=route, wind_source="fixed", wind=pwind, name=pname)])
         for wname, wind in WINDS.items():
-            log = fly_guided(p.waypoints, DURATION, wind=(*wind, 0.0))
+            log, _ = fly_mission(mission, DURATION, wind=(*wind, 0.0), estimator=None)
             logs[(pname, wname)] = log
             m = flight_metrics(log, p.t_total)
             m["paper"] = dict(zip(("t_est", "t_sim", "rms_e_py", "max_e_py"), PAPER[(pname, wname)]))
@@ -86,7 +98,21 @@ def main():
             res[f"{pname} | {wname}"] = m
             print(f"{pname} | {wname}: {m}", flush=True)
 
-    out = {"scenario": "climbing flight (Fig. 9-12), planned",
+    hp, tp = "headwind plan (Fig. 9-10)", "tailwind plan (Fig. 11-12)"
+    F = lambda pl, w: res[f"{pl} | {w}"]  # noqa: E731
+    infeasible = not plan(HEADWIND_ROUTE, wind=TAILWIND, auto_loops=False).legs[-1]["feasible"]
+    checks = {
+        "C1_matching_wind_time_within_5pct": abs(F(hp, "headwind")["t_diff_pct"]) <= 5 and abs(F(tp, "tailwind")["t_diff_pct"]) <= 5,
+        "C2_headwind_plan_reaches_target_only_in_headwind": F(hp, "headwind")["reached_target"]
+        and F(hp, "tailwind")["altitude_at_end_m"] < H1 - 5,
+        "C3_headwind_plan_lowest_error_with_matching_wind": F(hp, "headwind")["rms_e_py"]
+        <= min(F(hp, "no wind")["rms_e_py"], F(hp, "tailwind")["rms_e_py"]),
+        "C4_headwind_route_infeasible_for_tailwind": infeasible,
+        "C5_all_complete": all(m["finished"] and m["terminated"] is None for m in res.values()),
+    }
+    status = "PASS" if all(checks.values()) else "FAIL"
+    print(f"[{status}] S2  checks={checks}")
+    out = {"id": "S2", "status": status, "checks": checks, "scenario": "climbing flight (Fig. 9-12), planned",
            "plans": {k: {"t_est": round(p.t_total, 1), "legs": p.legs,
                          "length_m": float(np.sum(np.linalg.norm(np.diff(p.waypoints[:, :2], axis=0), axis=1)))}
                      for k, p in plans.items()},

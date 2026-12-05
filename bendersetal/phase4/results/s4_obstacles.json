@@ -1,4 +1,13 @@
 {
+  "id": "S4",
+  "status": "PASS",
+  "checks": {
+    "O1_planned_clearance_ge_S": true,
+    "O2_S30_never_outside_corridor": true,
+    "O3_S10_leaves_corridor_in_turbulence": true,
+    "O4_eq21_S30_enough": true,
+    "O5_all_complete": true
+  },
   "scenario": "obstacle scenario (Fig. 13-16), routes from the figures",
   "obstacles": [
     [
