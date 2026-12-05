@@ -276,6 +276,7 @@ sim = PaperPyFly(config_kw={"turbulence": True, "turbulence_W20": 8.0})  # paper
 | Specific force f_z | `sim.specific_force` (body axes, m/s²) after every step, plus `sim.specific_force_history`. |
 | NED wind logging | `wind_n/e/d` and `sim.wind_ned` = steady + R_nb · turbulence. The steady wind is never mutated. |
 | Ground check | The step fails with `{"termination": "ground"}` below `ground_altitude` (config key, default 0 m). |
+| Inertia override (sensitivity only) | Config key `inertia_override`, a dict with any of `Jx`, `Jy`, `Jz`, `Jxz`. Recomputes PyFly's gamma terms; updates `sim.I` in place because the energy states hold a reference to it. Default `None` keeps PyFly's X8 inertia (see "Phase 1 results"). |
 
 Verified by `.venv/bin/python bendersetal/phase1/check_sim.py` (about 20 s, all pass; results in `phase1/results/`):
 - Turbulence σ is 0.99–1.09× MIL-F-8785C for all presets and W20 = 8 m/s.
@@ -326,7 +327,31 @@ The control loop runs at the sim step (dt = 0.01 s). Gains are designed with `py
 | P6 | Fig. 7 path, calm air | Completes the path; RMS e_py under about 2 m. |
 | P7 | Fig. 7 path, 5 m/s wind | Completes without a ground strike or a lost path, with eq. 16 and with eq. 17. **RMS e_py with eq. 16 ≤ with eq. 17.** Magnitudes in the paper's range: a few metres RMS, peaks around 20 m in tailwind turns. |
 
-**Outputs.** Same pattern as phase 0: scripts in `phase1/`, results as JSON and plots in `phase1/results/`, and a `run_all.py`. Unit tests in `tests/`.
+**Outputs.** Same pattern as phase 0: scripts in `phase1/`, results as JSON and plots in `phase1/results/`, and a `run_all.py`. Unit tests in `tests/`. The autopilot code lives in the `autopilot/` package (not `control/`, which would shadow `python-control`).
+
+### Phase 1 results
+
+| Check | Status | Result |
+|---|---|---|
+| P2 Roll loop | PASS | ±30° steps: rise 0.45 s, overshoot ~10%, steady-state error < 0.02°, settling ~2.9 s. 45° step: rise 0.49 s. Roll held to 0.5–0.7° RMS in Dryden turbulence (W20 = 8 m/s). Bundled loop for comparison: rise 2.36 s, 1.3° steady-state error. Run with `.venv/bin/python bendersetal/phase1/p2_roll_loop.py` (about 1 min); results in `phase1/results/p2.json` and `p2_roll_loop.png`. |
+
+#### Finding: PyFly's X8 inertia tensor is not physically realisable
+
+PyFly's values (Gryte's X8 model) are J_x = 1.229, J_y = 0.170, J_z = 0.881, J_xz = 0.934 kg m². The principal moments are 0.10, 0.17 and 2.01, which violate the triangle inequality (no rigid body has them), and the principal axis is tilted 50° from body x. Consequences:
+- Aileron input yaws the aircraft almost as hard as it rolls it (Γ₄/Γ₃ ≈ 1.06; at roll-in, r ≈ p).
+- Fast rolls excite a lightly damped dutch roll (period about 1.6 s), and there is no rudder to damp it. Sideslip grows with roll speed whatever the loop structure: 12° for the slow bundled loop, 20° for the new loop on a 30° step, 31° on a 45° step, and **48° on a +30° → −30° reversal**, where the aileron saturates and roll wobbles before settling.
+- Sensitivity check (`inertia_override` with J_xz = 0.12, not a sourced value): the same gains give 8.5° of sideslip instead of 20°.
+
+**Decision:** keep PyFly's inertia. The paper used Gryte's coefficients and thanks him for the simulator, so its plant probably has the same tensor, though no paper confirms it. Expect turns with large transient sideslip; this also bears on the T3 coordinated-turn result and the crab-angle comparison.
+
+#### Roll loop design
+
+- **Model:** φ/δ_a = a_φ2 / (s (s + a_φ1)) with a_φ1 = 25.5 and a_φ2 = 106.4 at 15 m/s. The airframe's own roll damping is high, so Beard's ω_n/ζ formula would need a negative k_d. The bundled k_d = 0.5 roughly triples the damping, which is why its rise was 2.4 s.
+- **Design:** place the dominant pole at 6 rad/s with k_d = 0.05, giving k_p = 1.401 and k_i = 0.841 (integrator zero a decade below). Add a first-order lag, τ = 0.3 s, on the roll command; it cuts the overshoot from 22% to about 11% and keeps the rise under 0.5 s. Conditional-integration anti-windup; the aileron limit accounts for elevon mixing with the elevator.
+- **Tried and rejected:** setpoint weighting (no overshoot, but rise over 2 s); sideslip feedback to the aileron (helps, but β isn't measured on the paper's sensor suite); washed-out yaw-rate feedback (destabilising for positive gains, inconsistent for negative).
+- **Linear model vs sim:** the 2nd-order model predicts a 0.63 s rise and 6% overshoot; the sim gives 0.45 s and 11%. The gap is the dutch roll, which the model omits.
+
+**For the course loop:** the 0.3 s roll-command lag sits inside the course loop, so include it in the course design. Rate-limit or smooth φ_c, since large rapid reversals produce the worst sideslip.
 
 ## Open decisions
 

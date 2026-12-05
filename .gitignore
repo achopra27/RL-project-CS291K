@@ -4,3 +4,7 @@
 
 # reference papers (publisher PDFs, not for redistribution)
 bendersetal/refs/
+
+# python bytecode
+__pycache__/
+*.pyc

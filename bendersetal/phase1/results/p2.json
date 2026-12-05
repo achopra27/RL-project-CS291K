@@ -1,0 +1,121 @@
+{
+  "id": "P2",
+  "name": "Roll loop",
+  "status": "PASS",
+  "criteria": {
+    "rise_time_max_s": 0.5,
+    "steady_state_error_max_deg": 0.5
+  },
+  "checks": {
+    "step_+30": true,
+    "step_-30": true
+  },
+  "gains": {
+    "kp": 1.4008673476700406,
+    "ki": 0.8405204086020244,
+    "kd": 0.05
+  },
+  "roll_cmd_tau_s": 0.3,
+  "plant": {
+    "a_phi1": 25.513541251060285,
+    "a_phi2": 106.35363811467509
+  },
+  "linear_prediction": {
+    "rise_time_s": 0.63,
+    "overshoot_pct": 6.3,
+    "closed_loop_poles": [
+      "(-25.02+0j)",
+      "(-5.11+0j)",
+      "(-0.7+0j)"
+    ]
+  },
+  "metrics": {
+    "step_+30": {
+      "rise_time_s": 0.45,
+      "overshoot_pct": 10.6,
+      "settling_time_5pct_s": 2.95,
+      "final_value": 30.009328453227752,
+      "reference": 30.0,
+      "steady_state_error": -0.00932845322775222,
+      "steady_state_error_pct_of_step": -0.0,
+      "stable": true,
+      "max_abs_beta_deg": 19.7,
+      "terminated": null
+    },
+    "step_-30": {
+      "rise_time_s": 0.45,
+      "overshoot_pct": 9.9,
+      "settling_time_5pct_s": 2.93,
+      "final_value": -30.013831729013855,
+      "reference": -30.0,
+      "steady_state_error": 0.01383172901385521,
+      "steady_state_error_pct_of_step": -0.0,
+      "stable": true,
+      "max_abs_beta_deg": 19.7,
+      "terminated": null
+    },
+    "step_+45": {
+      "rise_time_s": 0.49,
+      "overshoot_pct": 9.0,
+      "settling_time_5pct_s": 2.91,
+      "final_value": 45.025950669665136,
+      "reference": 45.0,
+      "steady_state_error": -0.025950669665135706,
+      "steady_state_error_pct_of_step": -0.1,
+      "stable": true,
+      "max_abs_beta_deg": 31.1,
+      "terminated": null
+    },
+    "bundled_+30": {
+      "rise_time_s": 2.36,
+      "overshoot_pct": 0.0,
+      "settling_time_5pct_s": 2.53,
+      "final_value": 28.68043841240983,
+      "reference": 30.0,
+      "steady_state_error": 1.3195615875901687,
+      "steady_state_error_pct_of_step": 4.4,
+      "stable": true,
+      "max_abs_beta_deg": 12.0,
+      "terminated": null
+    },
+    "sensitivity_Jxz_0.12_+30": {
+      "rise_time_s": 0.45,
+      "overshoot_pct": 9.4,
+      "settling_time_5pct_s": 2.78,
+      "final_value": 30.00789841325965,
+      "reference": 30.0,
+      "steady_state_error": -0.007898413259649573,
+      "steady_state_error_pct_of_step": -0.0,
+      "stable": true,
+      "max_abs_beta_deg": 8.5,
+      "terminated": null
+    },
+    "reversal_+30_-30": {
+      "rise_time_s": 0.53,
+      "overshoot_pct": 10.3,
+      "settling_time_5pct_s": 2.72,
+      "final_value": -30.06800658312829,
+      "reference": -30.0,
+      "steady_state_error": 0.068006583128291,
+      "steady_state_error_pct_of_step": -0.1,
+      "stable": true,
+      "max_abs_beta_deg": 48.0,
+      "terminated": null
+    },
+    "turbulence_W20_8": {
+      "rms_roll_error_hold_0_deg": 0.53,
+      "rms_roll_error_hold_30_deg": 0.67,
+      "max_abs_beta_deg": 18.6,
+      "terminated": null
+    }
+  },
+  "notes": [
+    "Roll model at 15.0 m/s: a_phi1 = 25.5, a_phi2 = 106.4. Gains kp = 1.401, ki = 0.841, kd = 0.050, command lag tau = 0.3 s.",
+    "Linear model predicts rise 0.63 s and overshoot 6.3%; the nonlinear sim gives 0.45 s and 10.6%. The gap is the dutch roll, which the 2nd-order roll model omits.",
+    "Bundled loop for comparison: rise 2.36 s, overshoot 0.0%, steady-state error +1.32 deg.",
+    "Peak sideslip 19.7 deg on the 30 deg step. With J_xz = 0.12 (sensitivity only) the same gains give 8.5 deg and overshoot 9.4%: most of the sideslip comes from PyFly's non-physical inertia tensor."
+  ],
+  "figures": [
+    "p2_roll_loop.png"
+  ]
+}

@@ -12,6 +12,12 @@ the external/pyfly submodule stays unchanged:
 3. The logged wind_n/e/d states hold the total wind in NED (steady + R_nb * turbulence).
    PyFly adds body-axis turbulence directly onto the NED steady wind.
 4. A ground check: the step fails with termination "ground" below ground_altitude.
+5. An optional inertia override, for sensitivity checks only. PyFly's X8 inertia
+   tensor (from Gryte's model) is not physically realisable: its principal moments
+   (0.10, 0.17, 2.01 kg m^2) violate the triangle inequality, and the principal axis is
+   tilted 50 deg from body x, so aileron input yaws the aircraft almost as much as it
+   rolls it. It is kept as the default because the paper's simulator probably used the
+   same model (PLAN.md, "Phase 1 results").
 
 Extra config keys (pass through config_kw, like any PyFly config key):
     turbulence_W20       wind speed at 20 ft / 6 m [m/s]; None -> use turbulence_intensity preset.
@@ -19,6 +25,8 @@ Extra config keys (pass through config_kw, like any PyFly config key):
     turbulence_altitude  altitude the Dryden filters are built for [m] (default 100)
     turbulence_airspeed  airspeed the Dryden filters are built for [m/s] (default 15, the paper's)
     ground_altitude      altitude below which a step fails [m] (default 0)
+    inertia_override     dict with any of Jx, Jy, Jz, Jxz [kg m^2] replacing PyFly's values
+                         (default None: PyFly's X8 inertia, unchanged)
 
 Usage:
     from sim import PaperPyFly
@@ -42,6 +50,7 @@ DEFAULTS = {
     "turbulence_altitude": 100.0,
     "turbulence_airspeed": 15.0,
     "ground_altitude": 0.0,
+    "inertia_override": None,
 }
 
 
@@ -136,9 +145,14 @@ class PaperPyFly(PyFly):
             kw["config_path"] = config_path
         if parameter_path is not None:
             kw["parameter_path"] = parameter_path
-        super().__init__(config_kw=config_kw, **kw)
+        # PyFly's config loader recurses into dict values and expects the key to exist
+        # already, so dict-valued wrapper keys are taken out before calling it.
+        config_kw = dict(config_kw or {})
+        inertia_override = config_kw.pop("inertia_override", None)
+        super().__init__(config_kw=config_kw or None, **kw)
         for key, val in DEFAULTS.items():
             self.cfg.setdefault(key, val)
+        self.cfg["inertia_override"] = inertia_override
 
         stock = self.wind
         self.wind = PaperWind(turbulence=self.cfg["turbulence"], mag_min=stock.mag_min, mag_max=stock.mag_max,
@@ -148,8 +162,35 @@ class PaperPyFly(PyFly):
                               R_nb_fn=self._R_nb)
         self.wind.components = stock.components
         self.ground_altitude = self.cfg["ground_altitude"]
+        if self.cfg["inertia_override"]:
+            self._override_inertia(self.cfg["inertia_override"])
         self.specific_force = None
         self.specific_force_history = None
+
+    def _override_inertia(self, override):
+        """Replace inertia values and recompute PyFly's gamma terms (pyfly.py:894-907).
+
+        self.I is updated in place because PyFly's energy states hold a reference to it.
+        """
+        unknown = set(override) - {"Jx", "Jy", "Jz", "Jxz"}
+        if unknown:
+            raise KeyError(f"inertia_override: unknown keys {sorted(unknown)}")
+        self.params.update({k: float(v) for k, v in override.items()})
+        p = self.params
+        self.I[:] = [[p["Jx"], 0, -p["Jxz"]], [0, p["Jy"], 0], [-p["Jxz"], 0, p["Jz"]]]
+        I = self.I
+        g0 = I[0, 0] * I[2, 2] - I[0, 2] ** 2
+        self.gammas[:] = [
+            g0,
+            (np.abs(I[0, 2]) * (I[0, 0] - I[1, 1] + I[2, 2])) / g0,
+            (I[2, 2] * (I[2, 2] - I[1, 1]) + I[0, 2] ** 2) / g0,
+            I[2, 2] / g0,
+            np.abs(I[0, 2]) / g0,
+            (I[2, 2] - I[0, 0]) / I[1, 1],
+            np.abs(I[0, 2]) / I[1, 1],
+            ((I[0, 0] - I[1, 1]) * I[0, 0] + I[0, 2] ** 2) / g0,
+            I[0, 0] / g0,
+        ]
 
     def _R_nb(self):
         return self._rot_b_v(np.asarray(self.state["attitude"].value)).T
