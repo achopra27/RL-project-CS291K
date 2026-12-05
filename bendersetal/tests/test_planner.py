@@ -147,3 +147,15 @@ def test_infeasible_climb_inserts_a_loop():
 def test_short_leg_raises():
     with pytest.raises(PlanningError):
         plan([(0, 0, 100), (300, 0, 100), (300, 10, 100), (0, 10, 100)])
+
+
+def test_every_sample_is_on_the_path_and_ends_exactly_at_the_last_corner():
+    """Regression: the final sample (t = t_total) used to miss every segment mask by rounding
+    and keep uninitialised memory (a stray waypoint, nondeterministic)."""
+    corners = [(0.0, -150.0, 100), (450.0, -150.0, 100), (450.0, 156.0, 100), (156.0, -150.0, 100), (350.0, -150.0, 100)]
+    for _ in range(5):
+        p = plan(corners, wind=WIND_FROM_N)
+        assert np.all(np.isfinite(p.samples["n"])) and np.all(np.isfinite(p.samples["e"]))
+        np.testing.assert_allclose(p.waypoints[-1, :2], [350.0, -150.0], atol=1e-6)
+        steps = np.linalg.norm(np.diff(p.waypoints[:, :2], axis=0), axis=1)
+        assert steps.max() <= 5.0

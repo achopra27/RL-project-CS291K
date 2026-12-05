@@ -178,13 +178,17 @@ def _plan_once(c, wind, Va, bank, env, spacing, loops):
     ts = np.arange(0.0, t_total + SAMPLE_DT / 2, SAMPLE_DT)
     if ts[-1] < t_total:
         ts = np.append(ts, t_total)
-    pts = np.empty((len(ts), 2))
-    for kind, t0, dur, dd in segs:
-        m = (ts >= t0) & (ts <= t0 + dur + 1e-12)
+    pts = np.full((len(ts), 2), np.nan)
+    for k, (kind, t0, dur, dd) in enumerate(segs):
+        last = k == len(segs) - 1
+        m = (ts >= t0) & ((ts <= t0 + dur + 1e-9) | last)  # the last segment also takes t_total
+        tt = np.minimum(ts[m] - t0, dur)
         if kind == "straight":
-            pts[m] = dd["p0"] + np.outer(ts[m] - t0, dd["v"])
+            pts[m] = dd["p0"] + np.outer(tt, dd["v"])
         else:
-            pts[m] = dd["p0"] + trochoid_position(ts[m] - t0, dd["psi0"], dd["psi_dot"], Va, wind)
+            pts[m] = dd["p0"] + trochoid_position(tt, dd["psi0"], dd["psi_dot"], Va, wind)
+    if np.isnan(pts).any():
+        raise PlanningError("internal: path samples not covered by any segment")
 
     # --- vertical profile, leg by leg
     w_max_up = Va * np.sin(env.gamma_max(bank))

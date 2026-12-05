@@ -490,7 +490,7 @@ The paper's level-flight (Fig. 7) and climbing (Fig. 9–12) scenarios are fixed
   - Loop insertion: if a leg's climb doesn't fit, the turn ending the leg gets an extra 360° (Fig. 11–12). The paper's search finds this; here it's a rule.
   - Output: waypoints resampled to < 5 m with the planned time at each (t_est).
 - **Known simplifications:** γ_max at the planning bank is used for whole legs (conservative on straights); V_a,xy = V_a during climbs (cos 15.8° = 0.96); no turn-straight-turn fallback for (anti)parallel legs (raises an error); descents limited to the idle glide.
-- **Tests:** 24 in `tests/test_planner.py`, covering the envelope calibration, trochoids vs numerical integration, wind triangle, corner-turn placement, climb/descent alignment, loop insertion and spacing. (One full-suite run showed a single failure in a parametrised corner-turn case that didn't reproduce in five further runs; noted in case it recurs.)
+- **Tests:** 24 in `tests/test_planner.py`, covering the envelope calibration, trochoids vs numerical integration, wind triangle, corner-turn placement, climb/descent alignment, loop insertion and spacing. (A one-off failure seen early on was an uninitialised-memory bug, since fixed; see Scenario 1.)
 
 ### Paper targets (Tables III–IV)
 | Scenario | t_est | t_sim | RMS e_py | Max e_py |
@@ -506,8 +506,22 @@ The paper's level-flight (Fig. 7) and climbing (Fig. 9–12) scenarios are fixed
 
 \* wind in planning and simulation match. Climbing scenario winds: 6 m/s, headwind ψ_w = 180° (from north), tailwind ψ_w = 0°. Expect our absolute errors to be higher (our guidance tracks at about 3.7 m RMS even in calm; see P6), so compare the pattern: matching wind gives the lowest errors and t_est closest to t_sim.
 
-### Next steps
-1. Re-plan the Fig. 7 route with the planner (Part A without wind, Part B with 5 m/s), replacing the figure-read fillets; fly it in 5 m/s wind; compare t_est vs t_sim and e_py per part.
+### Scenario 1: level flight (Fig. 7), planned — done
+`phase2/s1_level_flight.py` (about 5 min; results in `phase2/results/`). Route corners as read off Fig. 7 (phase 1); Part A planned without wind, Part B planned with the true 5 m/s wind from the north (the paper re-plans with the *estimated* wind at Pos. B: Phase 3). The planned Part B follows the paper's shape closely (tight upwind turn at the bottom of the upper triangle); Part A's bottom corners remain rounder than the paper's (40° planning bank vs the paper's 45°).
+
+| Run | Part | t_est | t_sim | diff | RMS e_py | Max e_py |
+|---|---|---|---|---|---|---|
+| 5 m/s wind, eq. 16 | A (planned without wind) | 88.7 s | 102.3 s | **+15%** | **7.97 m** | 29.8 m |
+| 5 m/s wind, eq. 16 | B (planned with wind) | 97.4 s | 98.0 s | **+0.6%** | **2.68 m** | 9.6 m |
+| 5 m/s wind, eq. 17 | A / B | 88.7 / 97.4 s | 102.9 / 98.2 s | +16% / +0.8% | 8.42 / 2.87 m | 30.9 / 9.9 m |
+| Calm, eq. 16 | A / B | 88.7 / 97.4 s | 89.9 / 80.8 s | +1.3% / −17% | 3.51 / 3.73 m | 7.9 / 9.9 m |
+| **Paper**, wind, eq. 16 | A / B | 94 / 93 s | 105 / 96 s | +11% / +3% | 5 / 1.43 m | 19.6 / 7.9 m |
+
+**Reproduced (pattern):** planning with the actual wind brings t_sim to within 1% of t_est (paper 3%) and cuts RMS e_py by 3.0× (paper 3.5×); planning without wind underestimates flight time by 15% (paper 11%); eq. 16 beats eq. 17 in both parts. The calm run shows the converse (Part B, planned for wind, finishes 17% early). **Not reproduced:** absolute errors are about 1.6–1.9× the paper's, the guidance tracking floor seen in P6 (turn entry/exit lag); Part A's peaks come from its tailwind turns, as in the paper.
+
+**Bug fixed while doing this:** the planner's path samples were allocated with `np.empty`, and the final sample (t = t_total) could miss every segment's time mask by rounding, keeping uninitialised memory: a stray waypoint, nondeterministically. This was the unexplained one-off test failure noted above. Samples are now NaN-initialised, the last segment covers t_total, and any uncovered sample raises; a regression test was added.
+
+### Next step
 2. Read the climbing route off Fig. 10/12 and the altitudes off Fig. 9/11; plan for headwind and tailwind; fly each plan in no wind, headwind and tailwind (the Table III–IV grid).
 
 ## Open decisions
