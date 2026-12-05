@@ -575,6 +575,55 @@ Part A (identical in every run): t_est 88.7 s → t_sim 102.2 s (+15%), 7.97 / 2
 - **Full MHE** ([25] / the JIRS version): not needed, since the EKF's estimate already matches the true-wind result; build only if Fig. 8's convergence behaviour itself must be reproduced.
 - **Turbulence**: all Phase 3 flights are in steady wind. The EKF's turbulence states are exercised only by sensor noise and model error so far; Phase 4 flies with Dryden turbulence.
 
+## Phase 4: turbulence and obstacles
+
+### Scenario (`phase4/obstacle_scenario.py`)
+Read off Fig. 13 and 16 (300 dpi; they agree to about 2 m): two rectangular obstacles, N in [−52, 52] m, west E in [−366, −14], east E from +14 m (extends past the plot), leaving a 28 m gap at E ≈ 0. Steady wind 10 m/s from the north; Dryden turbulence W20 = 8 m/s. Start (285, 400) heading south (moved about 15 m north of the plotted start so the first turn fits at our 40° planning bank in the 10 m/s tailwind); goal about (−110, 300). Altitude 100 m (not given). The paper's two routes were read from the figures (corners from line intersections): through the gap for S = 10 m (Fig. 13) and around the west end for S = 30 m (Fig. 16).
+
+### Step 1: the paper's routes, flown (`phase4/s4_obstacles.py`, about 10 min)
+Planned by our planner in the 10 m/s wind: S = 10 m route t_est 60.9 s (paper 66 s), planned clearance 12.4 m; S = 30 m route 134.2 s (paper 146 s), clearance 30.0 m. Flown without turbulence and with it (3 seeds).
+
+| Route | Turbulence | t_sim | RMS / max e_py | Closest approach | Time outside ±S |
+|---|---|---|---|---|---|
+| S = 10 m (gap) | none | 63.5 s | 4.51 / 14.1 m | 2.4 m | 4.6 s |
+| S = 10 m | 3 seeds | 59.1–63.3 s | 4.1–6.4 / 12.3–21.2 m | 0.9–2.1 m | 2.5–8.2 s |
+| S = 30 m (detour) | none | 136.9 s | 3.40 / 14.7 m | 20.1 m | 0 |
+| S = 30 m | 3 seeds | 126.4–131.5 s | 3.4–3.9 / 14.4–16.0 m | 17.6–19.8 m | 0 |
+| Paper S = 10 m | none / with | 64 / 70 s | 3.0 / 9.3, 5.38 / 20 m | | |
+| Paper S = 30 m | none / with | 163 s | 2.4 / 11, 2.8 / 15.3 m | | |
+
+### Step 2: routes chosen by the planner (`planner/roadmap.py`, `phase4/s5_roadmap.py`, about 6 min)
+**Roadmap planner** ([4]/[5]): grid nodes (40 m, aligned through the gap) with clearance ≥ S; edges up to 130 m that keep clearance ≥ S; A* over edge-to-edge transitions (an implicit line-graph) where each transition is a wind-aware turn placed by the straight-curve-straight solution, fitting midpoint-to-midpoint and keeping clearance ≥ S; cost = flight time, heuristic = distance / (V_a + |w|); greedy shortcutting validated by `route.plan()` and a clearance check. Simplifications: a grid instead of grid + Hammersley samples; clearance checked by sampling instead of [4]'s free-space cylinders; the first edge must leave within 10° of the start heading. Tests: 4 in `tests/test_roadmap.py` (a wall with a gap: small margin → through, large margin → around).
+
+**The planner makes the paper's route choice by itself:**
+| S | Route found | t_est (paper) | Planned clearance | Planning time |
+|---|---|---|---|---|
+| 10 m | through the gap: (285, 400) → (80, 0) → (−80, 0) → (−120, 120) → goal | 57.2 s (66 s) | 10.7 m | 9.3 s |
+| 30 m | around the west end: → (80, −400) → (0, −440) → (−80, −400) → (−120, 200) → goal | 126.2 s (146 s) | 30.2 m | 14.0 s |
+
+Planning times are 9–14 s in Python (the paper: 0.3–2.6 s). Shortcutting reduced the routes from 16 and 23 corners to 5 and 6.
+
+| Route | Turbulence | t_est → t_sim | RMS / max e_py | Closest approach | Time outside ±S |
+|---|---|---|---|---|---|
+| S = 10 m (planner) | none | 57.2 → 57.9 s | 4.04 / 13.8 m | 1.6 m | 2.4 s |
+| S = 10 m (planner) | seed 0 | → 55.1 s | 4.52 / 13.7 m | 1.0 m | 3.1 s |
+| S = 30 m (planner) | none | 126.2 → 126.8 s | 3.10 / 15.7 m | 25.7 m | 0 |
+| S = 30 m (planner) | seed 0 | → 119.0 s | **2.89 / 15.6 m** | 28.5 m | 0 |
+
+**Eq. 21 loop closed:** the turbulent S = 10 m flight needs S ≥ max(e_py) = 13.7 m (paper: 20 m); S = 30 m satisfies it, the planner then detours, and the detour is flown without leaving its corridor.
+
+### What reproduces
+- The route choice: through the gap at S = 10 m, around the obstacle at S = 30 m, now made automatically by the planner.
+- S = 30 m is safe with turbulence: no corridor violations, at least 17.6 m clearance; the planner's route in turbulence gives 2.89 / 15.6 m against the paper's 2.8 / 15.3 m.
+- S = 10 m is not safe: the corridor is left, and eq. 21 asks for a larger margin (13.7–21 m across our flights; the paper's 20 m).
+- Flight times within −6% to +4% of t_est with our plans.
+- The eq. 20 lateral-wind tolerance (Fig. 14): the 10 m/s crosswind on the east-west legs sits at or near the tolerance (about 10–12 m/s), and gusts exceed it, as in the paper.
+
+### What doesn't
+- **Our S = 10 m flights leave the corridor even without turbulence** (max 13.8–14.1 m; the paper's 9.3 m stays inside). The excursions are at tailwind turns (the first south-west turn and the turn out of the gap), our guidance's known turn lag. Closest approach to an obstacle is 1–2.4 m: in a real aircraft this route would be unsafe even in steady wind.
+- **Eq. 20 uses our ΔL = 30 m** (paper 12 m) and γ_max = 20.27° (PyFly). With our ΔL the tolerance is close to the steady 10 m/s crosswind on the east-west legs, so "time above tolerance" is long even without turbulence (4.5–12 s).
+- Flight-time differences don't show the paper's +11–12% on S = 30 m (163 vs 146 s); ours are −6% to +2%.
+
 ## Open decisions
 
 - **Implementation route:** Route D, hybrid (chosen; see above).

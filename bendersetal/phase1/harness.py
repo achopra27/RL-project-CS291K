@@ -249,7 +249,7 @@ def fly_guided(waypoints, duration, wind=(0.0, 0.0, 0.0), crab_compensation=True
     sim.reset(trim_state(sim, tr, alt=-start[2], wind=wind, yaw=yaw0, north=start[0], east=start[1]))
     ap = Autopilot(sim.dt, sim.params, tr, crab_compensation=crab_compensation)
     meas = Sensors(seed=sensor_seed, enabled=sensors)
-    keys_g = ("e_py", "e_h", "chi_d", "segment", "finished")
+    keys_g = ("e_py", "e_h", "chi_d", "chi_p", "segment", "finished")
     keys_a = ("chi", "chi_c", "mode", "phi_c", "zeta")
     rec = {k: [] for k in keys_g + keys_a}
     done = {"t": None}
