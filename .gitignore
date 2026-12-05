@@ -1,3 +1,6 @@
 # environments
 .venv
 .env
+
+# reference papers (publisher PDFs, not for redistribution)
+bendersetal/refs/
