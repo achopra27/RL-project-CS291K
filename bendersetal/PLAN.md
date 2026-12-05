@@ -290,10 +290,43 @@ Not changed (T7 pitfalls, outside the plan's scope): `seed()` still needs an int
 ## Phases
 
 1. **Phase 0:** tests T1–T7 above, then the go/no-go decision.
-2. **Phase 1, closed-loop flight:** sim fixes, sensors, autopilot, path manager and LOS following on a hand-made triangle using true wind. Reproduce the crab-angle comparison (Fig. 5).
+2. **Phase 1, closed-loop flight:** sim fixes, sensors, autopilot, path manager and LOS following on the Fig. 7 path using true wind. Crab-angle comparison, qualitative (Fig. 5); see "Phase 1 scope and acceptance".
 3. **Phase 2, planning with known wind:** the trochoidal planner, then the level-flight and climbing scenarios (Fig. 7, 9–12; the matching-wind rows of Tables III–IV).
 4. **Phase 3, closing the loop:** estimator (oracle first, then EKF) and re-planning at point B (Fig. 7–8, the before/after e_py result).
 5. **Phase 4, turbulence and obstacles:** the fixed Dryden model with 10 m/s wind, safety margins of 10 m and 30 m, and the eq. 20 tolerance plot (Fig. 13–16).
+
+### Phase 1 scope and acceptance
+
+**Target and its limits.** Fig. 5 shows the cross-track error over the whole Fig. 7 flight, which **re-plans at Pos. B at t = 105 s using the estimated wind**. A full reproduction of Fig. 5 therefore needs Phases 2–3. Phase 1 flies a fixed path with true wind and no re-planning, and checks that crab compensation helps. It does not try to match the paper's numbers (3.8 m vs 4.25 m RMS).
+
+**What gets built** (under `bendersetal/`; the `external/pyfly` submodule stays unchanged):
+
+| Component | Spec | Notes |
+|---|---|---|
+| Sensors | §V: Gaussian noise with variance 1e-4 on v_g, 1e-3 on Va and f_z; attitude noise-free | A measurement layer over `PaperPyFly` state. Seeded per run. |
+| Inner loops | Beard ch. 6 | Retune roll (faster, k_i > 0; T4). Keep pitch (fast enough). Airspeed → throttle, with trim throttle 0.231 (T2) as feedforward. |
+| Course loop | Eq. 15, then eq. 16 or eq. 17 (switchable) | PI with angle wrapping and anti-windup. Saturate φ_c at 45°, the controller limit; the planner uses 40° (S&P margin). ζ = χ − ψ from true yaw. |
+| Altitude loop | Beard ch. 6 | Altitude → pitch, PI, with a climb/hold state machine. Keep θ_c and α within the T2 envelope (stall at α = 12.7°). |
+| Path manager | Eq. 10–11; predicted waypoint at ΔT = 0.5 s | Half-plane switching. χ_d taken at p_pred. |
+| Path following | Eq. 12–14 **with the corrected signs** (see "Paper specification gaps") | ΔL = 12 m. |
+
+The control loop runs at the sim step (dt = 0.01 s). Gains are designed with `python-control` by successive loop closure, innermost loop first.
+
+**Scenario.** Read the planned (black) path off Fig. 7: two triangles of about 300 × 300 m with rounded corners. Densify it to steps under 5 m. Fly it level at Va = 15 m/s and a fixed altitude (100 m, matching `turbulence_altitude`), starting at Pos. A. Steady wind 5 m/s from the north: `wind=[-5, 0, 0]`. Optional extra: the same run with Dryden turbulence at W20 = 8 m/s, in the style of Fig. 6.
+
+**Acceptance criteria.** These thresholds are starting points; tighten them once real numbers are in.
+
+| # | Check | Pass |
+|---|---|---|
+| P1 | Unit tests (`pytest`) | LOS: an aircraft right of the path gets a left correction. Vertical: a climbing segment commands rising h_c. Path manager switches at the half-plane. Angle wrapping never turns the long way. Eq. 16 equals eq. 17 when ζ = 0. |
+| P2 | Roll loop | Rise time ≤ about 0.5 s; steady-state error < 0.5° on a 30° step. |
+| P3 | Course loop | A 90° step settles without overshooting the φ limit. Course bandwidth is 5–10× below roll. |
+| P4 | Altitude and airspeed | +30 m step: no stall, θ and throttle within limits. Level hold within ±1 m and ±0.5 m/s. |
+| P5 | Crosswind straight | Steady crab angle matches asin(W⊥ / Va) within about 1° (T3 sideslip contributes some error). |
+| P6 | Fig. 7 path, calm air | Completes the path; RMS e_py under about 2 m. |
+| P7 | Fig. 7 path, 5 m/s wind | Completes without a ground strike or a lost path, with eq. 16 and with eq. 17. **RMS e_py with eq. 16 ≤ with eq. 17.** Magnitudes in the paper's range: a few metres RMS, peaks around 20 m in tailwind turns. |
+
+**Outputs.** Same pattern as phase 0: scripts in `phase1/`, results as JSON and plots in `phase1/results/`, and a `run_all.py`. Unit tests in `tests/`.
 
 ## Open decisions
 
