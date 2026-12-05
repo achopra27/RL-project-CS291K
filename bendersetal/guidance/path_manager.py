@@ -13,7 +13,8 @@ holds at p_A. Beard ch. 10, which the paper cites for this algorithm, uses the b
 normal above. On the last segment the manager reports `finished` once the aircraft
 passes the final waypoint's perpendicular plane.
 
-Predicted waypoint (§IV-1). p_pred lies on the path, a distance Vg * dT (dT = 0.5 s) ahead
+Predicted waypoint (§IV-1). p_pred lies on the path, a distance Vg * dT (dT = 1.5 s here;
+paper 0.5 s) ahead
 of the aircraft's projection onto the current segment, measured along the polyline. The
 desired course chi_d is the course of the segment containing p_pred, so the commanded
 course anticipates corners by dT (the paper: "a smoothing of the bank angle steps").
@@ -21,7 +22,9 @@ The paper does not say exactly where p_pred is measured from; this is our readin
 """
 import numpy as np
 
-LOOK_AHEAD_TIME = 0.5  # [s] paper
+PAPER_LOOK_AHEAD_TIME = 0.5  # [s] the paper's dT ("manually tuned ... for the considered vehicle")
+LOOK_AHEAD_TIME = 1.5        # [s] used here, retuned for PyFly's X8 (the paper calls dT a tuning factor).
+                             # On the Fig. 7 path: calm RMS e_py 6.6 m at 0.5 s, 3.7 m at 1.5 s (PLAN.md, "P6/P7").
 
 
 def _unit(v):

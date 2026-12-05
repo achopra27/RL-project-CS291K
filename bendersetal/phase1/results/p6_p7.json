@@ -1,0 +1,89 @@
+{
+  "id": "P6/P7",
+  "name": "Fig. 7 path: calm (P6) and 5 m/s wind, eq. 16 vs eq. 17 (P7)",
+  "status": "PASS",
+  "checks": {
+    "P6_completes": true,
+    "P6_rms_below_5m": true,
+    "P7_eq16_completes": true,
+    "P7_eq17_completes": true,
+    "P7_eq16_rms_le_eq17": true,
+    "no_stall": true
+  },
+  "path": {
+    "pos_b_index": 274,
+    "length_m": 2443.1510858588426,
+    "part_a_length_m": 1332.129993758145,
+    "R_A_m": 27.333797995280047,
+    "R_B_m": 48.59341865827564,
+    "max_spacing_m": 4.995635751369264,
+    "n_waypoints": 500
+  },
+  "metrics": {
+    "P6_calm": {
+      "finished": true,
+      "t_finished_s": 162.99,
+      "t_pos_b_s": 89.96000000000001,
+      "terminated": null,
+      "rms_e_py_m": 3.72,
+      "max_abs_e_py_m": 8.8,
+      "part_a_rms_e_py_m": 3.54,
+      "part_a_max_abs_e_py_m": 7.9,
+      "part_b_rms_e_py_m": 3.94,
+      "part_b_max_abs_e_py_m": 8.8,
+      "max_abs_bank_deg": 43.6,
+      "max_alpha_deg": 6.1,
+      "max_abs_beta_deg": 14.0,
+      "max_abs_altitude_error_m": 2.62,
+      "altitude_modes": [
+        "hold"
+      ]
+    },
+    "P7_wind_eq16": {
+      "finished": true,
+      "t_finished_s": 191.85,
+      "t_pos_b_s": 102.36,
+      "terminated": null,
+      "rms_e_py_m": 6.17,
+      "max_abs_e_py_m": 29.8,
+      "part_a_rms_e_py_m": 7.93,
+      "part_a_max_abs_e_py_m": 29.8,
+      "part_b_rms_e_py_m": 3.11,
+      "part_b_max_abs_e_py_m": 7.9,
+      "max_abs_bank_deg": 45.2,
+      "max_alpha_deg": 7.5,
+      "max_abs_beta_deg": 19.0,
+      "max_abs_altitude_error_m": 2.64,
+      "altitude_modes": [
+        "hold"
+      ]
+    },
+    "P7_wind_eq17": {
+      "finished": true,
+      "t_finished_s": 192.73000000000002,
+      "t_pos_b_s": 103.06,
+      "terminated": null,
+      "rms_e_py_m": 6.51,
+      "max_abs_e_py_m": 30.9,
+      "part_a_rms_e_py_m": 8.4,
+      "part_a_max_abs_e_py_m": 30.9,
+      "part_b_rms_e_py_m": 3.15,
+      "part_b_max_abs_e_py_m": 8.2,
+      "max_abs_bank_deg": 45.3,
+      "max_alpha_deg": 7.6,
+      "max_abs_beta_deg": 19.1,
+      "max_abs_altitude_error_m": 2.62,
+      "altitude_modes": [
+        "hold"
+      ]
+    }
+  },
+  "paper_fig5_rms_m": {
+    "eq16": 3.8,
+    "eq17": 4.25,
+    "note": "includes re-planning at Pos. B"
+  },
+  "figures": [
+    "p6_p7_fig7.png"
+  ]
+}

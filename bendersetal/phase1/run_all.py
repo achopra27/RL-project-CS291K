@@ -8,7 +8,7 @@ compared, since their bytes can change with the matplotlib build even when the d
 identical.
 
 Usage: .venv/bin/python bendersetal/phase1/run_all.py [--no-reproducibility]
-Takes about 15 minutes.
+Takes about 30 minutes.
 """
 import json
 import subprocess
@@ -27,6 +27,7 @@ CHECKS = [
     ("p4_altitude_loop.py", "results/p4.json"),
     ("p5_crosswind.py", "results/p5.json"),
     ("verify_integration.py", "results/verify_integration.json"),
+    ("p6_p7_fig7.py", "results/p6_p7.json"),
 ]
 
 

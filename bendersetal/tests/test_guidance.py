@@ -131,7 +131,7 @@ def test_clean_waypoints_drops_duplicates_and_validates():
 # ------------------------------------------------------------------ predicted waypoint (dT = 0.5 s)
 
 def test_predicted_waypoint_on_straight():
-    pm = PathManager(straight(10))
+    pm = PathManager(straight(10), look_ahead_time=0.5)
     pm.update([7.0, 0.0, -100.0])
     p_pred, j = pm.predicted_waypoint([7.0, 0.0, -100.0], Vg=15.0)
     assert p_pred == pytest.approx([14.5, 0.0, -100.0]) and j == 2
@@ -140,7 +140,7 @@ def test_predicted_waypoint_on_straight():
 
 def test_predicted_waypoint_anticipates_corner():
     wp = corner(leg=50.0)
-    pm = PathManager(wp)
+    pm = PathManager(wp, look_ahead_time=0.5)
     pos = [44.0, 0.0, -100.0]
     pm.update(pos)
     assert pm.chi_d(pos, Vg=15.0) == pytest.approx(np.pi / 2)  # 7.5 m ahead is past the corner
@@ -176,3 +176,12 @@ def test_los_distance_deviation_is_explicit():
     assert PAPER_LOS_DISTANCE == 12.0 and LOS_DISTANCE == 30.0
     e = 10.0
     assert los_course(0.0, e, PAPER_LOS_DISTANCE) == pytest.approx(-np.arctan(10 / 12))
+
+
+def test_look_ahead_time_deviation_is_explicit():
+    from guidance import LOOK_AHEAD_TIME, PAPER_LOOK_AHEAD_TIME
+    assert PAPER_LOOK_AHEAD_TIME == 0.5 and LOOK_AHEAD_TIME == 1.5
+    pm = PathManager(straight(20))
+    pm.update([7.0, 0.0, -100.0])
+    p_pred, _ = pm.predicted_waypoint([7.0, 0.0, -100.0], Vg=15.0)
+    assert p_pred[0] == pytest.approx(7.0 + 22.5)
