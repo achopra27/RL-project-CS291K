@@ -2,13 +2,26 @@
 import numpy as np
 import pytest
 
-from autopilot import (CourseGains, CourseLoop, course_and_ground_speed, design_course_gains,
-                       ground_velocity_ned, wrap)
-from autopilot.course_loop import COS_ZETA_MIN, G, PHI_CMD_MAX, PHI_MAX, PHI_RATE_MAX, REVERSAL_HYSTERESIS
+from benders.autopilot import (
+    CourseGains,
+    CourseLoop,
+    course_and_ground_speed,
+    design_course_gains,
+    ground_velocity_ned,
+    wrap,
+)
+from benders.autopilot.course_loop import (
+    COS_ZETA_MIN,
+    PHI_CMD_MAX,
+    PHI_MAX,
+    PHI_RATE_MAX,
+    REVERSAL_HYSTERESIS,
+    G,
+)
 
 NO_RATE = {"phi_rate_max": np.inf}  # tests of the static eq. 15-17 law
-from autopilot.signals import R_nb_from_quat
-from common import R_nb, euler_to_quat
+from benders.autopilot.signals import R_nb_from_quat
+from benders.phase0.common import R_nb, euler_to_quat
 
 
 class V:

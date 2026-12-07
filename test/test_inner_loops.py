@@ -1,11 +1,11 @@
 """Unit tests for autopilot.inner_loops and the PaperPyFly inertia override."""
 import numpy as np
 import pytest
-
-from autopilot import InnerLoops, LoopGains, design_roll_gains, roll_plant
-from autopilot.inner_loops import AILERON_MAX, ELEVON_MAX, ELEVON_MIN, _PID
 from pyfly.pyfly import PyFly
-from sim import PaperPyFly
+
+from benders.autopilot import InnerLoops, LoopGains, design_roll_gains, roll_plant
+from benders.autopilot.inner_loops import _PID, AILERON_MAX, ELEVON_MAX, ELEVON_MIN
+from benders.sim import PaperPyFly
 
 TRIM = {"elevator": np.radians(0.935), "aileron": np.radians(0.096), "throttle": 0.2307, "pitch": np.radians(3.24)}
 
@@ -103,7 +103,11 @@ def test_inertia_override_rejects_unknown_keys():
 
 
 def test_elevator_limited_to_keep_aileron_reserve():
-    from autopilot.inner_loops import AILERON_RESERVE, ELEVATOR_MAX, ELEVATOR_MIN
+    from benders.autopilot.inner_loops import (
+        AILERON_RESERVE,
+        ELEVATOR_MAX,
+        ELEVATOR_MIN,
+    )
     loops = InnerLoops(0.01, TRIM, LoopGains(1.0, 0.0, 0.0), roll_cmd_tau=0.0)
     u = loops.action(state(pitch=np.radians(60)), np.radians(40), 0.0, 15.0)   # wants full nose-down
     assert u[0] == pytest.approx(ELEVATOR_MAX)

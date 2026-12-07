@@ -2,10 +2,14 @@
 import numpy as np
 import pytest
 
-from autopilot import altitude_and_rate, course_and_ground_speed, ground_velocity_ned
-from common import full_trim, trim_state
-from sim import PaperPyFly, Sensors
-from sim.sensors import VAR_FZ, VAR_VA, VAR_VG
+from benders.autopilot import (
+    altitude_and_rate,
+    course_and_ground_speed,
+    ground_velocity_ned,
+)
+from benders.phase0.common import full_trim, trim_state
+from benders.sim import PaperPyFly, Sensors
+from benders.sim.sensors import VAR_FZ, VAR_VA, VAR_VG
 
 
 @pytest.fixture(scope="module")

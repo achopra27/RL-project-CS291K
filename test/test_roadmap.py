@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from planner import PlanningError, plan_route
+from benders.planning import PlanningError, plan_route
 
 # a wall along N in [-20, 20], E in [-300, 300] with a 30 m gap at E in [-15, 15]
 WALLS = [(-20.0, 20.0, -300.0, -15.0), (-20.0, 20.0, 15.0, 300.0)]
@@ -18,7 +18,7 @@ def dist(points_ne):
     return d
 
 
-KW = dict(bounds=(-200, 200, -420, 420), wind=(0.0, 0.0), altitude=100.0, spacing=40.0, neighbour_radius=130.0)
+KW = {"bounds": (-200, 200, -420, 420), "wind": (0.0, 0.0), "altitude": 100.0, "spacing": 40.0, "neighbour_radius": 130.0}
 
 
 def crosses_gap(path):

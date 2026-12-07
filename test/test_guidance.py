@@ -2,10 +2,18 @@
 import numpy as np
 import pytest
 
-from autopilot import wrap
-from guidance import (LOS_DISTANCE, Guidance, PathManager, clean_waypoints, commanded_altitude,
-                      cross_track_error, los_course, switching_normal)
-from guidance.path_following import PAPER_LOS_DISTANCE
+from benders.autopilot import wrap
+from benders.guidance import (
+    LOS_DISTANCE,
+    Guidance,
+    PathManager,
+    clean_waypoints,
+    commanded_altitude,
+    cross_track_error,
+    los_course,
+    switching_normal,
+)
+from benders.guidance.path_following import PAPER_LOS_DISTANCE
 
 NORTH = 0.0
 
@@ -156,7 +164,7 @@ class V:
 
 
 def fake_state(n, e, alt, v_ned):
-    from common import euler_to_quat
+    from benders.phase0.common import euler_to_quat
     yaw = np.arctan2(v_ned[1], v_ned[0])
     return {"position_n": V(n), "position_e": V(e), "position_d": V(-alt),
             "attitude": V(euler_to_quat(0.0, 0.0, yaw)),
@@ -179,7 +187,7 @@ def test_los_distance_deviation_is_explicit():
 
 
 def test_look_ahead_time_deviation_is_explicit():
-    from guidance import LOOK_AHEAD_TIME, PAPER_LOOK_AHEAD_TIME
+    from benders.guidance import LOOK_AHEAD_TIME, PAPER_LOOK_AHEAD_TIME
     assert PAPER_LOOK_AHEAD_TIME == 0.5 and LOOK_AHEAD_TIME == 1.5
     pm = PathManager(straight(20))
     pm.update([7.0, 0.0, -100.0])

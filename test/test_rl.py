@@ -1,0 +1,113 @@
+"""Tests for the fixed-path RL environment and policy action interface."""
+import numpy as np
+import pytest
+
+from benders.planning import PlannedPath
+from rl.env import ACTION_DIM, OBSERVATION_DIM, FixedPathEnv
+from rl.policy import ActorCritic, PolicyConfig, load_policy, save_policy
+
+TRIM = {
+    "elevator": np.radians(0.935),
+    "aileron": 0.0,
+    "throttle": 0.2307,
+    "alpha": np.radians(3.24),
+    "beta": 0.0,
+    "roll": 0.0,
+    "pitch": np.radians(3.24),
+    "Va": 15.0,
+}
+
+
+def straight_path():
+    waypoints = np.array([
+        [0.0, 0.0, -100.0],
+        [100.0, 0.0, -100.0],
+        [200.0, 0.0, -100.0],
+    ])
+    return PlannedPath(waypoints=waypoints, t=np.array([0.0, 5.0, 10.0]),
+                       t_total=10.0, wind=(0.0, 0.0))
+
+
+def test_action_encoding_round_trips_center_and_limits():
+    theta_mid = np.radians(2.5)
+    np.testing.assert_allclose(FixedPathEnv.encode_action(0.0, theta_mid, 15.0), [0.0, 0.0, 0.0], atol=1e-6)
+    action = FixedPathEnv.encode_action(np.radians(42), np.radians(25), 18.0)
+    assert action == pytest.approx([1.0, 1.0, 1.0])
+    phi, theta, va = FixedPathEnv.decode_action(action)
+    assert phi == pytest.approx(np.radians(42))
+    assert theta == pytest.approx(np.radians(25))
+    assert va == pytest.approx(18.0)
+
+
+def test_policy_episode_uses_fixed_path_and_returns_finite_observations():
+    path = straight_path()
+    env = FixedPathEnv(path, controller="policy", estimator=True, sensors=False,
+                       max_episode_seconds=1.0, trim=TRIM)
+    try:
+        obs, _ = env.reset(seed=3, options={"wind": (2.0, -1.0)})
+        assert obs.shape == (OBSERVATION_DIM,)
+        assert env.observation_space.contains(obs)
+        next_obs, reward, terminated, truncated, _ = env.step(np.zeros(ACTION_DIM, dtype=np.float32))
+        assert next_obs.shape == (OBSERVATION_DIM,)
+        assert np.all(np.isfinite(next_obs))
+        assert np.isfinite(reward)
+        assert not terminated and not truncated
+        assert env.path is path
+    finally:
+        env.close()
+
+
+def test_classical_controller_provides_labels_in_policy_action_space():
+    env = FixedPathEnv(straight_path(), controller="classical", estimator=False,
+                       sensors=False, max_episode_seconds=1.0, trim=TRIM)
+    try:
+        env.reset(seed=2)
+        _, _, _, _, info = env.step(np.zeros(ACTION_DIM, dtype=np.float32))
+        expert_action = info["expert_action"]
+        assert expert_action.shape == (ACTION_DIM,)
+        assert env.action_space.contains(expert_action)
+    finally:
+        env.close()
+
+
+def test_dagger_query_reuses_the_observation_sample():
+    env = FixedPathEnv(straight_path(), controller="policy", query_expert=True,
+                       estimator=False, sensors=True, max_episode_seconds=1.0, trim=TRIM)
+    try:
+        env.reset(seed=5)
+        calls = 0
+        measure = env.sensors.measure
+
+        def count_measurements(sim):
+            nonlocal calls
+            calls += 1
+            return measure(sim)
+
+        env.sensors.measure = count_measurements
+        _, _, _, _, info = env.step(np.zeros(ACTION_DIM, dtype=np.float32))
+        assert calls == 1
+        assert info["expert_action"].shape == (ACTION_DIM,)
+    finally:
+        env.close()
+
+
+def test_actor_critic_returns_bounded_actions_and_finite_values():
+    policy = ActorCritic(PolicyConfig(hidden_sizes=(16, 16)))
+    action, log_prob, value = policy.act(np.zeros(OBSERVATION_DIM, dtype=np.float32))
+    assert action.shape == (ACTION_DIM,)
+    assert np.all(np.isfinite(action))
+    assert np.all(action >= -1.0) and np.all(action <= 1.0)
+    assert np.isfinite(log_prob) and np.isfinite(value)
+
+
+def test_policy_checkpoint_round_trip_preserves_interface(tmp_path):
+    policy = ActorCritic(PolicyConfig(hidden_sizes=(16, 16)))
+    checkpoint = tmp_path / "policy.pt"
+    save_policy(policy, checkpoint)
+    loaded, metadata = load_policy(checkpoint)
+    assert metadata == {}
+    np.testing.assert_allclose(
+        loaded.deterministic_action(np.zeros(OBSERVATION_DIM, dtype=np.float32)),
+        policy.deterministic_action(np.zeros(OBSERVATION_DIM, dtype=np.float32)),
+        atol=1e-6,
+    )

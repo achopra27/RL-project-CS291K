@@ -2,8 +2,15 @@
 import numpy as np
 import pytest
 
-from autopilot import (InnerLoops, LongitudinalConfig, LongitudinalLoop, LoopGains, Mode,
-                       design_airspeed_pitch_gains, design_altitude_gains)
+from benders.autopilot import (
+    InnerLoops,
+    LongitudinalConfig,
+    LongitudinalLoop,
+    LoopGains,
+    Mode,
+    design_airspeed_pitch_gains,
+    design_altitude_gains,
+)
 
 THETA_TRIM = np.radians(3.24)
 TRIM = {"elevator": np.radians(0.935), "aileron": 0.0, "throttle": 0.2307, "pitch": THETA_TRIM}
@@ -85,8 +92,8 @@ def test_inner_loops_throttle_override_is_bumpless():
 
 
 def test_autopilot_assembles_phase1_gains():
-    from autopilot import Autopilot, design_course_gains
-    from sim import PaperPyFly
+    from benders.autopilot import Autopilot, design_course_gains
+    from benders.sim import PaperPyFly
 
     sim = PaperPyFly()
     ap = Autopilot(sim.dt, sim.params, TRIM)

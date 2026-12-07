@@ -2,8 +2,17 @@
 import numpy as np
 import pytest
 
-from planner import (Envelope, PLAN_BANK, PlanningError, course_of_heading, ground_speed_on_course,
-                     heading_for_course, plan, trochoid_position, turn)
+from benders.planning import (
+    PLAN_BANK,
+    Envelope,
+    PlanningError,
+    course_of_heading,
+    ground_speed_on_course,
+    heading_for_course,
+    plan,
+    trochoid_position,
+    turn,
+)
 
 VA = 15.0
 WIND_FROM_N = (-5.0, 0.0)

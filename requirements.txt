@@ -1,7 +1,16 @@
 control==0.10.2
 gym==0.26.2
+gymnasium==1.2.3
 gym-notices==0.1.0
-setuptools>=84
+
+pytest>=9
+pluggy
+pygments
+iniconfig==2.3.1
+
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.10.0+cpu
+typing-extensions
 
 -e ./external/pyfly
 -e ./external/fixed-wing-gym

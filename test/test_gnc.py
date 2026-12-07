@@ -2,8 +2,8 @@
 import numpy as np
 import pytest
 
-from ..gnc import GNC, Mission, Segment
-from ..sim import PaperPyFly
+from benders.gnc import GNC, Mission, Segment
+from benders.sim import PaperPyFly
 
 TRIM = {"elevator": np.radians(0.935), "aileron": 0.0, "throttle": 0.2307, "pitch": np.radians(3.24)}
 A = [(0.0, 0.0, 100.0), (300.0, 0.0, 100.0), (300.0, 300.0, 100.0)]

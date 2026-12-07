@@ -2,9 +2,9 @@
 import numpy as np
 import pytest
 
-from common import euler_to_quat
-from autopilot.signals import R_nb_from_quat
-from estimator import OracleWind, WindEKF, dryden_parameters
+from benders.autopilot.signals import R_nb_from_quat
+from benders.phase0.common import euler_to_quat
+from benders.wind import OracleWind, WindEKF, dryden_parameters
 
 MASS, S, VA = 3.364, 0.75, 15.0
 

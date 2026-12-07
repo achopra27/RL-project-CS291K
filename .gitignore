@@ -4,6 +4,7 @@
 
 # reference papers (publisher PDFs, not for redistribution)
 bendersetal/refs/
+bendersetal/rl/models/
 
 # python bytecode
 __pycache__/
