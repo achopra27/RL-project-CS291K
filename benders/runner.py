@@ -70,7 +70,7 @@ def fly_mission(mission, duration, wind=(0.0, 0.0, 0.0), estimator="ekf", crab_c
     def controller(s, k):
         m = meas.measure(s)
         u = gnc.step(m, k * s.dt, true_wind=true_steady)
-        for key, _ in rec:
+        for key in rec:
             rec[key].append(gnc.last[key])
         return u
 
