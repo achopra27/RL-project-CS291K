@@ -1,0 +1,8 @@
+[project]
+name = "planeimitation"
+version = "0.1.0"
+description = "Paper-plane flight simulation and GNC loop"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["benders*", "rl*"]

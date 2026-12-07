@@ -10,7 +10,7 @@ reported, not failed, because the outer loops' integrators will absorb them.
 import numpy as np
 import matplotlib.pyplot as plt
 
-from common import (RESULTS_DIR, full_trim, make_sim, pid_action, preload_pid, print_result, result,
+from .common import (RESULTS_DIR, full_trim, make_sim, pid_action, preload_pid, print_result, result,
                     run, save_result, trim_state)
 from pyfly.pid_controller import PIDController
 

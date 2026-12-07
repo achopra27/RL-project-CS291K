@@ -13,7 +13,7 @@ import sys
 import time
 from datetime import datetime
 
-from common import RESULTS_DIR, print_result
+from .common import RESULTS_DIR, print_result
 
 TESTS = {
     "T1": "t1_wind_kinematics",

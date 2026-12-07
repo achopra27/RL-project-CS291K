@@ -13,7 +13,7 @@ Pass: turn-rate error < 5% of g tan(phi)/Va, mean |beta| < 2 deg, altitude held
 import numpy as np
 import matplotlib.pyplot as plt
 
-from common import (AltitudeHoldHarness, G, RESULTS_DIR, VA_PAPER, full_trim, make_sim, print_result,
+from .common import (AltitudeHoldHarness, G, RESULTS_DIR, VA_PAPER, full_trim, make_sim, print_result,
                     result, run, save_result, trim_state)
 
 BANKS_DEG = [15, 30, 45]

@@ -19,7 +19,7 @@ import inspect
 import numpy as np
 import matplotlib.pyplot as plt
 
-from common import RESULTS_DIR, VA_PAPER, initial_state, make_sim, print_result, result, save_result
+from .common import RESULTS_DIR, VA_PAPER, initial_state, make_sim, print_result, result, save_result
 from pyfly.dryden import DrydenGustModel
 
 KTS = 0.5144

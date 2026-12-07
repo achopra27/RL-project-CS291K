@@ -14,7 +14,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from scipy.optimize import brentq
 
-from common import (RESULTS_DIR, TABLE_I, VA_PAPER, euler_to_quat, forces_body, full_trim,
+from .common import (RESULTS_DIR, TABLE_I, VA_PAPER, euler_to_quat, forces_body, full_trim,
                     longitudinal_trim, make_sim, print_result, result, run, save_result, trim_state)
 
 ENV_TOL = 0.10  # relative difference that triggers WARN

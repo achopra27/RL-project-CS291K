@@ -14,7 +14,7 @@ Pass: deterministic and seed-sensitive. Speed and pitfalls are reported (WARN).
 """
 import numpy as np
 
-from common import (VA_PAPER, full_trim, make_sim, pid_action, preload_pid, print_result, result, run,
+from .common import (VA_PAPER, full_trim, make_sim, pid_action, preload_pid, print_result, result, run,
                     save_result, trim_state)
 from pyfly.pid_controller import PIDController
 

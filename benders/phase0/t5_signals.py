@@ -15,7 +15,7 @@ Pass: every derived signal matches its reference to within the tolerances below.
 """
 import matplotlib.pyplot as plt
 import numpy as np
-from common import (
+from .common import (
     RESULTS_DIR,
     AltitudeHoldHarness,
     R_nb,
