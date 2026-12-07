@@ -13,8 +13,16 @@ OBSERVATION_FEATURES = (
     "preview_5s_forward",
     "preview_5s_right",
     "preview_5s_up",
+    "preview_8s_forward",
+    "preview_8s_right",
+    "preview_8s_up",
+    "preview_12s_forward",
+    "preview_12s_right",
+    "preview_12s_up",
     "steady_wind_forward",
     "steady_wind_right",
+    "wind_delta_forward",
+    "wind_delta_right",
     "roll",
     "pitch",
     "roll_rate",
@@ -29,9 +37,9 @@ OBSERVATION_DIM = len(OBSERVATION_FEATURES)
 
 ACTION_NAMES = ("bank_command", "pitch_command", "airspeed_command")
 ACTION_DIM = len(ACTION_NAMES)
-PREVIEW_TIMES = (1.0, 3.0, 5.0)
+PREVIEW_TIMES = (1.0, 3.0, 5.0, 8.0, 12.0)
 PHI_LIMIT = radians(42.0)
 THETA_LIMITS = (radians(-20.0), radians(25.0))
 VA_LIMITS = (12.0, 18.0)
 
-INTERFACE_VERSION = 1
+INTERFACE_VERSION = 2

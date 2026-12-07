@@ -111,3 +111,46 @@ def test_policy_checkpoint_round_trip_preserves_interface(tmp_path):
         policy.deterministic_action(np.zeros(OBSERVATION_DIM, dtype=np.float32)),
         atol=1e-6,
     )
+
+
+def test_wind_schedule_constant_and_ramping():
+    from rl.env import WindSchedule
+    # Constant wind
+    ws = WindSchedule.constant(np.array([3.0, -2.0, 0.0]))
+    np.testing.assert_allclose(ws.wind_at(0.0), [3.0, -2.0, 0.0])
+    np.testing.assert_allclose(ws.wind_at(100.0), [3.0, -2.0, 0.0])
+
+    # Single ramp: at t=10, ramp 5s adding (1.0, -1.0)
+    ws2 = WindSchedule(
+        initial=np.array([0.0, 0.0, 0.0]),
+        changes=[(10.0, 5.0, 1.0, -1.0)],
+    )
+    np.testing.assert_allclose(ws2.wind_at(5.0), [0.0, 0.0, 0.0])
+    np.testing.assert_allclose(ws2.wind_at(12.5), [0.5, -0.5, 0.0])
+    np.testing.assert_allclose(ws2.wind_at(20.0), [1.0, -1.0, 0.0])
+
+
+def test_wind_schedule_episode_evolves_wind():
+    """Environment wind should change mid-episode with a WindSchedule."""
+    from rl.env import WindSchedule
+    path = straight_path()
+    ws = WindSchedule(
+        initial=np.array([0.0, 0.0, 0.0]),
+        changes=[(0.05, 0.01, 5.0, 0.0)],  # ramp after 5 steps
+    )
+    env = FixedPathEnv(path, controller="policy", estimator=True,
+                       sensors=False, max_episode_seconds=1.0, trim=TRIM)
+    try:
+        env.reset(seed=1, options={"wind_schedule": ws})
+        # Step a few times; wind should change
+        for _ in range(20):
+            env.step(np.zeros(ACTION_DIM, dtype=np.float32))
+        # After the ramp, wind should be ~5 m/s north
+        assert env.wind[0] > 4.0
+    finally:
+        env.close()
+
+
+def test_observation_dim_is_30():
+    """Verify the observation space has the expected 30 features."""
+    assert OBSERVATION_DIM == 30

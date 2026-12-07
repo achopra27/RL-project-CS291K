@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import time
+from dataclasses import dataclass, field
 
 import gymnasium as gym
 import numpy as np
@@ -25,6 +26,42 @@ from .interface import (
 )
 
 ESTIMATOR_RATE_HZ = 10
+WIND_DELTA_WINDOW = 1.0  # seconds over which wind estimate change is measured
+
+
+@dataclass
+class WindSchedule:
+    """Piecewise-linear wind evolution during an episode.
+
+    ``initial`` is the NED wind at t=0.  ``changes`` is a list of
+    ``(time_start, duration, delta_n, delta_e)`` tuples: at *time_start* the
+    wind begins a linear ramp of *duration* seconds, adding *(delta_n, delta_e)*
+    to whatever the wind was just before the ramp started.  Changes are applied
+    in order; overlapping ramps stack (each ramp's "before" is the wind at the
+    moment it begins, so a ramp that starts during another ramp's transition
+    ramps from the partially-shifted value).
+
+    Use :func:`random_wind_schedule` in ``training.py`` to build one.
+    """
+    initial: np.ndarray = field(default_factory=lambda: np.zeros(3, dtype=float))
+    changes: list = field(default_factory=list)  # [(t_start, duration, dn, de), ...]
+
+    def wind_at(self, t: float) -> np.ndarray:
+        """Return the NED wind vector at simulation time *t*."""
+        w = self.initial.copy()
+        for t_start, duration, dn, de in self.changes:
+            if t <= t_start:
+                continue
+            frac = min(1.0, (t - t_start) / max(duration, 1e-6))
+            w[0] += frac * dn
+            w[1] += frac * de
+        return w
+
+    @staticmethod
+    def constant(wind_ned):
+        """Create a schedule with no changes — static wind for the whole episode."""
+        return WindSchedule(initial=np.asarray(wind_ned, dtype=float))
+
 
 class FixedPathEnv(gym.Env):
     """Follow a provided path without replanning during the episode.
@@ -79,6 +116,7 @@ class FixedPathEnv(gym.Env):
         self.sensors = None
         self.ekf = None
         self.wind = np.zeros(3, dtype=float)
+        self.wind_schedule = None
         self.step_count = 0
         self._measurement = None
         self._observation = None
@@ -86,6 +124,8 @@ class FixedPathEnv(gym.Env):
         self._last_action = np.zeros(ACTION_DIM, dtype=np.float32)
         self._previous_progress = 0.0
         self._episode_limit = 0
+        self._prev_wind_estimate = np.zeros(3, dtype=float)
+        self._wind_delta_steps = max(1, round(WIND_DELTA_WINDOW / self.dt))
 
     @staticmethod
     def decode_action(action):
@@ -119,12 +159,20 @@ class FixedPathEnv(gym.Env):
         if self.path is None or len(self.path.waypoints) < 2:
             raise ValueError("path must contain at least two waypoints")
 
-        wind = np.asarray(options.get("wind", (0.0, 0.0, 0.0)), dtype=float)
-        if wind.shape == (2,):
-            wind = np.append(wind, 0.0)
-        if wind.shape != (3,) or not np.all(np.isfinite(wind)):
-            raise ValueError("wind must be a finite NED vector of length two or three")
-        self.wind = wind
+        # Wind: accept a WindSchedule, a static NED vector, or default to calm.
+        wind_option = options.get("wind_schedule", options.get("wind", None))
+        if isinstance(wind_option, WindSchedule):
+            self.wind_schedule = wind_option
+        elif wind_option is not None:
+            wind_vec = np.asarray(wind_option, dtype=float)
+            if wind_vec.shape == (2,):
+                wind_vec = np.append(wind_vec, 0.0)
+            if wind_vec.shape != (3,) or not np.all(np.isfinite(wind_vec)):
+                raise ValueError("wind must be a finite NED vector of length two or three")
+            self.wind_schedule = WindSchedule.constant(wind_vec)
+        else:
+            self.wind_schedule = WindSchedule.constant(np.zeros(3))
+        self.wind = self.wind_schedule.wind_at(0.0)
 
         sim_seed = int(options.get("sim_seed", seed if seed is not None else 0))
         sensor_seed = int(options.get("sensor_seed", sim_seed + 1))
@@ -154,6 +202,11 @@ class FixedPathEnv(gym.Env):
 
         measurement = self.sensors.measure(self.sim)
         self._update_estimator(measurement, force=True)
+        # Initialise wind delta tracking
+        initial_wind_est = self.ekf.steady_wind.copy() if self.ekf is not None else np.zeros(3)
+        self._prev_wind_estimate = initial_wind_est
+        self._wind_estimate_history = [initial_wind_est.copy()]
+
         self._observation = self._make_observation(measurement)
         self._measurement = measurement
         self._previous_progress = self._path_progress(measurement)
@@ -188,8 +241,18 @@ class FixedPathEnv(gym.Env):
 
         ok, termination_info = self.sim.step(controls)
         self.step_count += 1
+
+        # Evolve wind according to schedule
+        sim_time = self.step_count * self.dt
+        self.wind = self.wind_schedule.wind_at(sim_time)
+        self.sim.wind.steady = self.wind.copy()
+
         next_measurement = self.sensors.measure(self.sim)
         self._update_estimator(next_measurement)
+        # Track wind estimate history for delta computation
+        current_wind_est = self.ekf.steady_wind.copy() if self.ekf is not None else np.zeros(3)
+        self._wind_estimate_history.append(current_wind_est.copy())
+
         next_observation = self._make_observation(next_measurement)
         self._measurement = next_measurement
 
@@ -275,12 +338,27 @@ class FixedPathEnv(gym.Env):
         wind_ned = self.ekf.steady_wind if self.ekf is not None else np.zeros(3)
         wind_forward = cy * wind_ned[0] + sy * wind_ned[1]
         wind_right = -sy * wind_ned[0] + cy * wind_ned[1]
+
+        # Wind estimate change over the last WIND_DELTA_WINDOW seconds
+        history = self._wind_estimate_history
+        lookback = min(self._wind_delta_steps, len(history) - 1)
+        if lookback > 0:
+            prev_est = history[-(lookback + 1)]
+            curr_est = history[-1] if history else wind_ned
+        else:
+            prev_est = curr_est = wind_ned
+        delta_ned = curr_est - prev_est
+        wind_delta_forward = cy * delta_ned[0] + sy * delta_ned[1]
+        wind_delta_right = -sy * delta_ned[0] + cy * delta_ned[1]
+
         obs = np.array([
             np.clip(metrics["e_py"] / 100.0, -5.0, 5.0),
             np.clip(metrics["e_h"] / 50.0, -5.0, 5.0),
             *preview,
             np.clip(wind_forward / 15.0, -5.0, 5.0),
             np.clip(wind_right / 15.0, -5.0, 5.0),
+            np.clip(wind_delta_forward / 5.0, -5.0, 5.0),
+            np.clip(wind_delta_right / 5.0, -5.0, 5.0),
             np.clip(measurement["roll"].value / np.pi, -5.0, 5.0),
             np.clip(measurement["pitch"].value / np.pi, -5.0, 5.0),
             np.clip(measurement["omega_p"].value, -5.0, 5.0),
@@ -308,6 +386,7 @@ class FixedPathEnv(gym.Env):
         wind_estimate = self.ekf.steady_wind.copy() if self.ekf is not None else np.zeros(3)
         return {
             "wind_estimate": wind_estimate,
+            "wind_actual": self.wind.copy(),
             "position": np.array([
                 measurement["position_n"].value,
                 measurement["position_e"].value,

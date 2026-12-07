@@ -10,12 +10,19 @@ from .training import PPOConfig, build_default_paths, train_dagger, train_ppo
 
 
 def _paths(args):
-    return build_default_paths((args.plan_wind_n, args.plan_wind_e))
+    return build_default_paths(
+        (args.plan_wind_n, args.plan_wind_e),
+        num_random=getattr(args, "num_random_paths", 8),
+        seed=args.seed,
+    )
 
 
 def _dagger(args):
     torch.manual_seed(args.seed)
+    plan_wind = (args.plan_wind_n, args.plan_wind_e)
     paths = _paths(args)
+    if args.verbose:
+        print(f"Built fallback pool: {len(paths)} paths")
     policy = ActorCritic(PolicyConfig())
     expert_env = FixedPathEnv(paths[0], controller="classical", query_expert=True)
     learner_env = FixedPathEnv(paths[0], controller="policy", query_expert=True)
@@ -29,8 +36,13 @@ def _dagger(args):
             iterations=args.iterations,
             episodes_per_iteration=args.episodes_per_iteration,
             bc_epochs=args.bc_epochs,
-            wind_limit=args.wind_limit,
+            plan_wind=plan_wind,
+            forecast_limit=args.forecast_limit,
+            drift_magnitude=args.drift_magnitude,
             seed=args.seed,
+            dataset_path=args.dataset_path,
+            resume_dataset=args.resume_dataset,
+            verbose=args.verbose,
         )
     finally:
         expert_env.close()
@@ -40,18 +52,35 @@ def _dagger(args):
     output.parent.mkdir(parents=True, exist_ok=True)
     save_policy(policy, output, {"stage": "dagger_bc", "history": history})
     print(f"Saved DAgger/BC policy: {output}")
-    print(f"Aggregated demonstrations: {history['dagger_episodes'][-1]['dataset_size'] if history['dagger_episodes'] else 'initial BC only'}")
+    if history["dagger_episodes"]:
+        print(f"Aggregated demonstrations: "
+              f"{history['dagger_episodes'][-1]['dataset_size']}")
+    else:
+        print("Initial BC only (no DAgger iterations)")
 
 
 def _ppo(args):
+    plan_wind = (args.plan_wind_n, args.plan_wind_e)
     paths = _paths(args)
+    if args.verbose:
+        print(f"Built fallback pool: {len(paths)} paths")
     policy, metadata = load_policy(args.checkpoint)
     env = FixedPathEnv(paths[0], controller="policy")
+
+    def _checkpoint_cb(pol, state):
+        cp = Path(args.output).with_suffix(".checkpoint.pt")
+        save_policy(pol, cp, {**metadata, **state})
+
     try:
         history = train_ppo(
             policy, env, paths, total_steps=args.steps,
             config=PPOConfig(rollout_steps=args.rollout_steps),
-            wind_limit=args.wind_limit, seed=args.seed,
+            plan_wind=plan_wind,
+            forecast_limit=args.forecast_limit,
+            drift_magnitude=args.drift_magnitude,
+            seed=args.seed,
+            checkpoint_callback=_checkpoint_cb if args.checkpoint_every else None,
+            verbose=args.verbose,
         )
     finally:
         env.close()
@@ -73,7 +102,14 @@ def _add_common(parser):
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--plan-wind-n", type=float, default=0.0)
     parser.add_argument("--plan-wind-e", type=float, default=0.0)
-    parser.add_argument("--wind-limit", type=float, default=5.0)
+    parser.add_argument("--forecast-limit", type=float, default=5.0,
+                        help="max wind offset from path forecast [m/s]")
+    parser.add_argument("--drift-magnitude", type=float, default=2.0,
+                        help="max per-event wind drift delta [m/s]")
+    parser.add_argument("--num-random-paths", type=int, default=8,
+                        help="number of random 3D paths in fallback pool")
+    parser.add_argument("--verbose", "-v", action="store_true",
+                        help="print per-episode path corners and progress")
 
 
 def main(argv=None):
@@ -81,26 +117,32 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
 
-    dagger = commands.add_parser("dagger", help="collect expert labels and train a BC policy")
+    dagger = commands.add_parser(
+        "dagger", help="collect expert labels and train a BC policy")
     _add_common(dagger)
     dagger.add_argument("--initial-episodes", type=int, default=5)
     dagger.add_argument("--iterations", type=int, default=5)
     dagger.add_argument("--episodes-per-iteration", type=int, default=2)
     dagger.add_argument("--bc-epochs", type=int, default=10)
-    dagger.add_argument("--output", default="bendersetal/rl/models/dagger_policy.pt")
+    dagger.add_argument("--output", default="rl/models/dagger_policy.pt")
+    dagger.add_argument("--dataset-path", default=None,
+                        help="save/update aggregated dataset .npz here")
+    dagger.add_argument("--resume-dataset", default=None,
+                        help="resume from an existing dataset .npz")
     dagger.set_defaults(run=_dagger)
 
-    ppo = commands.add_parser("ppo", help="fine-tune a DAgger/BC checkpoint with PPO")
+    ppo = commands.add_parser(
+        "ppo", help="fine-tune a DAgger/BC checkpoint with PPO")
     _add_common(ppo)
     ppo.add_argument("--checkpoint", required=True)
     ppo.add_argument("--steps", type=int, default=100000)
     ppo.add_argument("--rollout-steps", type=int, default=1024)
-    ppo.add_argument("--output", default="bendersetal/rl/models/ppo_policy.pt")
+    ppo.add_argument("--output", default="rl/models/ppo_policy.pt")
+    ppo.add_argument("--checkpoint-every", action="store_true",
+                     help="save a checkpoint after each PPO update")
     ppo.set_defaults(run=_ppo)
 
     args = parser.parse_args(argv)
-    if args.wind_limit < 0:
-        parser.error("--wind-limit must be non-negative")
     args.run(args)
 
 
