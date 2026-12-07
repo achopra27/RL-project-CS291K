@@ -8,8 +8,8 @@ import json
 import time
 from pathlib import Path
 
-import numpy as np
 import matplotlib
+import numpy as np
 
 matplotlib.use("Agg")
 
@@ -250,7 +250,7 @@ def run(sim, controller, duration, on_step=None):
     change references). Returns a dict of arrays; index 0 is the initial state, so each
     array has n_steps + 1 rows. Stops early if PyFly reports a constraint violation.
     """
-    n = int(round(duration / sim.dt))
+    n = round(duration / sim.dt)
     rows = [snapshot(sim)]
     terminated = None
     t0 = time.perf_counter()

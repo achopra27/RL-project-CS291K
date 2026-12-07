@@ -13,11 +13,23 @@ against an independent finite-difference reference:
 
 Pass: every derived signal matches its reference to within the tolerances below.
 """
-import numpy as np
 import matplotlib.pyplot as plt
-
-from common import (AltitudeHoldHarness, RESULTS_DIR, R_nb, forces_body, full_trim, gravity_body, make_sim,
-                    print_result, quat_to_R_nb, result, run, save_result, trim_state)
+import numpy as np
+from common import (
+    RESULTS_DIR,
+    AltitudeHoldHarness,
+    R_nb,
+    forces_body,
+    full_trim,
+    gravity_body,
+    make_sim,
+    print_result,
+    quat_to_R_nb,
+    result,
+    run,
+    save_result,
+    trim_state,
+)
 
 WIND = (-5.0, 3.0, 0.0)  # from roughly north-north-west, 5.8 m/s
 DURATION = 30.0

@@ -74,7 +74,7 @@ class GNC:
         self.autopilot = Autopilot(dt, params, trim, crab_compensation=crab_compensation)
         self.estimator_kind = estimator
         est_dt = 1.0 / ESTIMATOR_RATE_HZ
-        self.est_every = max(1, int(round(est_dt / dt)))
+        self.est_every = max(1, round(est_dt / dt))
         self.ekf = WindEKF(est_dt, params["mass"], params["S_wing"], V_wG=V_wG) if estimator == "ekf" else None
         self.oracle = OracleWind(est_dt) if estimator == "oracle" else None
         self.k = 0
