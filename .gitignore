@@ -4,10 +4,8 @@
 
 .pytest_cache
 
-# reference papers (publisher PDFs, not for redistribution)
-bendersetal/refs/
-bendersetal/rl/models/
-
+# models and checkpoints
+rl/models
 
 # python bytecode
 __pycache__/
