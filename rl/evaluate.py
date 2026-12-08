@@ -1,4 +1,8 @@
-"""Compare classical and learned followers on identical fixed paths and winds."""
+"""Compare classical and learned followers on training-style randomized episodes.
+
+Pass ``--deterministic-only`` (no ``--checkpoint`` needed) to evaluate only the
+deterministic classical controller and skip the learned-policy runs.
+"""
 import argparse
 import json
 import time
@@ -9,29 +13,24 @@ import torch
 
 from .env import FixedPathEnv
 from .policy import load_policy
-from .training import build_default_paths
+from .training import build_random_path_pool, sample_episode_options
 
 TRACE_FIELDS = (
     "time_s", "position_ned", "cross_track_m", "altitude_error_m", "airspeed_mps",
-    "roll_rad", "bank_command_rad", "wind_estimate_ned",
+    "roll_rad", "bank_command_rad", "wind_estimate_ned", "wind_actual_ned",
 )
 
 
-def run_episode(env, path, wind, seed, policy=None, trace=None):
+def run_episode(env, episode_options, policy=None, trace=None):
     """Fly one episode and return summary metrics.
 
     If ``trace`` is a dict, it is filled with per-step arrays (see ``TRACE_FIELDS``).
     """
-    observation, _ = env.reset(seed=seed, options={
-        "path": path,
-        "wind": wind,
-        "sim_seed": seed,
-        "sensor_seed": seed + 1,
-    })
+    observation, _ = env.reset(options=episode_options)
     if policy is not None:
         policy.deterministic_action(observation)
     cross_track, altitude, airspeed, airspeed_values, bank, alpha = [], [], [], [], [], []
-    positions, bank_commands, wind_estimates = [], [], []
+    positions, bank_commands, wind_estimates, wind_actuals = [], [], [], []
     controller_time = 0.0
     inference_time = 0.0
     started = time.perf_counter()
@@ -48,6 +47,7 @@ def run_episode(env, path, wind, seed, policy=None, trace=None):
         bank_commands.append(env.decode_action(applied)[0])
         positions.append(info["position"])
         wind_estimates.append(info["wind_estimate"])
+        wind_actuals.append(info["wind_actual"])
         cross_track.append(info["cross_track_error"])
         altitude.append(info["altitude_error"])
         airspeed.append(info["airspeed_error"])
@@ -70,6 +70,7 @@ def run_episode(env, path, wind, seed, policy=None, trace=None):
             "roll_rad": np.asarray(bank),
             "bank_command_rad": np.asarray(bank_commands),
             "wind_estimate_ned": np.asarray(wind_estimates),
+            "wind_actual_ned": np.asarray(wind_actuals),
         })
 
     return {
@@ -87,85 +88,125 @@ def run_episode(env, path, wind, seed, policy=None, trace=None):
         "airspeed_min_mps": float(min(airspeed_values)),
         "max_abs_bank_deg": float(np.degrees(np.max(np.abs(bank)))),
         "max_abs_alpha_deg": float(np.degrees(np.max(np.abs(alpha)))),
-        "wind_ne_mps": [float(x) for x in wind[:2]],
+        "wind_ne_mps": [
+            float(x) for x in episode_options["wind_schedule"].initial[:2]
+        ],
     }
 
 
-def compare(policy, paths, winds, seeds, traces=None):
-    """Fly every path/wind/seed with both controllers.
+def compare(policy, episodes, traces=None, deterministic_only=False):
+    """Fly sampled training-style episodes with both controllers (or just classical).
 
-    If ``traces`` is a list, one ``{"classical": {...}, "learned": {...}}`` dict of
-    per-step arrays is appended per case, in the same order as the results.
+    Pass ``deterministic_only=True`` to skip the learned-policy runs entirely.
+    ``policy`` is ignored when ``deterministic_only`` is True.
+
+    If ``traces`` is a list, one dict of per-step arrays is appended per case,
+    in the same order as the results.  The dict always has a ``"classical"`` key
+    and, when ``deterministic_only`` is False, a ``"learned"`` key as well.
     """
     results = []
     classical_env = FixedPathEnv(
-        paths[0], controller="classical", sensors=True)
-    learned_env = FixedPathEnv(
-        paths[0], controller="policy", sensors=True)
+        episodes[0]["path"], controller="classical", sensors=True)
+    learned_env = None if deterministic_only else FixedPathEnv(
+        episodes[0]["path"], controller="policy", sensors=True)
     try:
-        for path_index, path in enumerate(paths):
-            for wind_index, wind in enumerate(winds):
-                for seed in seeds:
-                    case_trace = {"classical": {}, "learned": {}}
-                    case = {
-                        "path_index": path_index,
-                        "wind_index": wind_index,
-                        "seed": int(seed),
-                        "classical": run_episode(classical_env, path, wind, seed,
-                                                 trace=case_trace["classical"]),
-                        "learned": run_episode(learned_env, path, wind, seed, policy,
-                                               trace=case_trace["learned"]),
-                    }
-                    results.append(case)
-                    if traces is not None:
-                        traces.append(case_trace)
+        for path_index, episode_options in enumerate(episodes):
+            case_trace = {"classical": {}}
+            if not deterministic_only:
+                case_trace["learned"] = {}
+            case = {
+                "path_index": path_index,
+                "seed": int(episode_options["sim_seed"]),
+                "classical": run_episode(
+                    classical_env, episode_options, trace=case_trace["classical"]),
+            }
+            if not deterministic_only:
+                case["learned"] = run_episode(
+                    learned_env, episode_options, policy, case_trace["learned"])
+            results.append(case)
+            if traces is not None:
+                traces.append(case_trace)
     finally:
         classical_env.close()
-        learned_env.close()
+        if learned_env is not None:
+            learned_env.close()
     return results
 
 
 def main(argv=None):
     torch.set_num_threads(1)
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--checkpoint", required=True)
-    parser.add_argument("--output", type=str)
-    parser.add_argument("--episodes-per-condition", type=int, default=1)
+    parser.add_argument("--checkpoint",
+                        help="policy checkpoint (required unless --deterministic-only)")
+    parser.add_argument("--deterministic-only", action="store_true",
+                        help="evaluate only the deterministic classical controller "
+                             "(no --checkpoint needed)")
+    parser.add_argument("--output", type=str,
+                        default=str(Path(__file__).parent / "results" / "comparison.json"))
+    parser.add_argument("--episodes", type=int, default=1,
+                        help="training-style episodes to evaluate")
     parser.add_argument("--plan-wind-n", type=float, default=0.0)
     parser.add_argument("--plan-wind-e", type=float, default=0.0)
-    parser.add_argument("--wind", nargs=2, type=float, action="append",
-                        help="actual steady N/E wind; repeat to add conditions")
+    parser.add_argument("--forecast-limit", type=float, default=5.0,
+                        help="max initial wind offset from forecast [m/s]")
+    parser.add_argument("--drift-magnitude", type=float, default=2.0,
+                        help="max wind drift per event [m/s]")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--no-traces", action="store_true",
                         help="skip writing per-step traces (<output>.npz) for plotting")
     args = parser.parse_args(argv)
-    if args.episodes_per_condition < 1:
-        parser.error("--episodes-per-condition must be positive")
-    if not Path(args.checkpoint).is_file():
+    if not args.deterministic_only and args.episodes < 1:
+        parser.error("--episodes must be positive")
+    if not args.deterministic_only and not args.checkpoint:
+        parser.error("--checkpoint is required unless --deterministic-only is set")
+    if args.checkpoint and not Path(args.checkpoint).is_file():
         parser.error(f"checkpoint not found: {args.checkpoint} (train one first with "
                      "`python -m rl.rl dagger` and `python -m rl.rl ppo`)")
 
-    policy, metadata = load_policy(args.checkpoint)
+    policy, metadata = (None, {})
+    if not args.deterministic_only:
+        policy, metadata = load_policy(args.checkpoint)
+
     planning_started = time.perf_counter()
-    paths = build_default_paths((args.plan_wind_n, args.plan_wind_e))
+    fallback_paths = build_random_path_pool(
+        1,
+        plan_wind=(args.plan_wind_n, args.plan_wind_e),
+        seed=args.seed,
+    )
+    rng = np.random.default_rng(args.seed)
+    episode_count = 1 if args.deterministic_only else args.episodes
+    episodes = [
+        sample_episode_options(
+            rng, fallback_paths,
+            plan_wind=(args.plan_wind_n, args.plan_wind_e),
+            forecast_limit=args.forecast_limit,
+            drift_magnitude=args.drift_magnitude,
+        )
+        for _ in range(episode_count)
+    ]
     planning_seconds = time.perf_counter() - planning_started
-    winds = args.wind or [[0.0, 0.0], [-5.0, 0.0], [0.0, 5.0]]
-    seeds = range(args.seed, args.seed + args.episodes_per_condition)
     traces = [] if not args.no_traces else None
-    results = compare(policy, paths, winds, seeds, traces)
+    results = compare(policy, episodes, traces,
+                      deterministic_only=args.deterministic_only)
 
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps({
-        "policy_metadata": metadata,
+    doc = {
         "planning_wind_ne_mps": [args.plan_wind_n, args.plan_wind_e],
         "offline_planning_seconds": float(planning_seconds),
         "results": results,
-    }, indent=2))
-    print(f"Saved paired comparison ({len(results)} episodes): {output}")
+    }
+    if not args.deterministic_only:
+        doc["policy_metadata"] = metadata
+    output.write_text(json.dumps(doc, indent=2))
+    label = "classical-only" if args.deterministic_only else "paired comparison"
+    print(f"Saved {label} ({len(results)} episodes): {output}")
 
     if traces is not None:
-        arrays = {f"path{i}_waypoints": np.asarray(path.waypoints) for i, path in enumerate(paths)}
+        arrays = {
+            f"path{i}_waypoints": np.asarray(episode["path"].waypoints)
+            for i, episode in enumerate(episodes)
+        }
         for index, case_trace in enumerate(traces):
             for controller, fields in case_trace.items():
                 for name, values in fields.items():
@@ -177,3 +218,4 @@ def main(argv=None):
 
 if __name__ == "__main__":
     main()
+

@@ -41,10 +41,10 @@ class PPOConfig:
 #:   climb ~4.4 m/s at Va=15 → ~30m in a 100m leg (~6.7s)
 #:   descent ~0.8 m/s idle glide → ~5m in that same leg
 #: We use conservative limits that the planner can always satisfy.
-ALT_CLIMB_MAX = 30.0   # [m] max altitude gain per leg
-ALT_DESCEND_MAX = 8.0  # [m] max altitude loss per leg (positive number)
-LEG_LENGTH_MIN = 90.0  # [m]
-LEG_LENGTH_MAX = 150.0 # [m]
+ALT_CLIMB_MAX = 20.0   # [m] max altitude gain per leg
+ALT_DESCEND_MAX = 10.0  # [m] max altitude loss per leg (positive number)
+LEG_LENGTH_MIN = 150.0  # [m]
+LEG_LENGTH_MAX = 160.0 # [m]
 BASE_ALTITUDE = 100.0  # [m] starting altitude (up-positive)
 NUM_LEGS = 4           # number of legs per route (= NUM_LEGS+1 corners)
 

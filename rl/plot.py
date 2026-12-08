@@ -5,8 +5,8 @@ Reads the files written by ``rl.evaluate`` (``comparison.json`` and its per-step
 Writes PNG figures:
 
 - ``metrics.png``: classical vs learned summary metrics for every evaluated case;
-- ``case<i>.png``: flight path, tracking errors, bank, airspeed and wind estimate
-  over time for one case (needs the ``.npz`` traces);
+- ``case<i>_path.png``: top-down and altitude path views plus true N/E wind;
+- ``case<i>_diagnostics.png``: airspeed, errors, estimated wind and bank angle;
 - ``training.png``: imitation loss, DAgger returns and PPO returns from a checkpoint.
 """
 import argparse
@@ -45,8 +45,16 @@ plt.rcParams.update({
 })
 
 
+def _present_controllers(results):
+    """Return the list of controller keys that are actually present in results."""
+    present = [c for c in CONTROLLERS if any(c in case for case in results)]
+    return present if present else list(CONTROLLERS)
+
+
 def case_label(case):
-    wind = case["classical"]["wind_ne_mps"]
+    # Use whichever controller is present for the wind info
+    ctrl = next(c for c in CONTROLLERS if c in case)
+    wind = case[ctrl]["wind_ne_mps"]
     return f"route {case['path_index']}\nwind N{wind[0]:+.0f} E{wind[1]:+.0f}\nseed {case['seed']}"
 
 
@@ -57,12 +65,16 @@ def plot_metrics(results, output):
         ("altitude_error_rms_m", "Altitude error, RMS (m)"),
         ("airspeed_error_rms_mps", "Airspeed error, RMS (m/s)"),
     )
+    present = _present_controllers(results)
+    n = len(present)
+    # For a single controller use centred bars; for two use side-by-side
+    offsets = [0.0] if n == 1 else [-0.19, 0.19]
+    width = 0.34 if n == 1 else 0.34
     x = np.arange(len(results))
-    width = 0.38
     fig, axes = plt.subplots(2, 2, figsize=(max(8, 1.6 * len(results) + 3), 6.5),
                              constrained_layout=True)
     for ax, (key, title) in zip(axes.flat, metrics):
-        for offset, controller in zip((-width / 2, width / 2), CONTROLLERS):
+        for offset, controller in zip(offsets, present):
             values = [case[controller][key] for case in results]
             bars = ax.bar(x + offset, values, width * 0.94, color=COLORS[controller],
                           label=controller)
@@ -77,8 +89,11 @@ def plot_metrics(results, output):
         ax.grid(axis="x", visible=False)
         ax.margins(y=0.15)
     axes.flat[0].legend(loc="upper left")
-    fig.suptitle("Classical vs learned path following", x=0.01, ha="left",
-                 fontweight="bold")
+    suptitle = (
+        "Classical vs learned path following" if len(present) > 1
+        else f"{present[0].capitalize()} controller path following"
+    )
+    fig.suptitle(suptitle, x=0.01, ha="left", fontweight="bold")
     fig.savefig(output)
     plt.close(fig)
 
@@ -87,77 +102,104 @@ def _trace(traces, index, controller, field):
     return traces.get(f"case{index}_{controller}_{field}", None)
 
 
-def plot_case(index, case, traces, output):
+def _case_title(index, case):
+    ctrl = next(c for c in CONTROLLERS if c in case)
+    wind = case[ctrl]["wind_ne_mps"]
+    finished = ", ".join(
+        f"{c}: {'finished' if case[c]['finished'] else 'did not finish'}"
+        for c in CONTROLLERS if c in case)
+    return (
+        f"Case {index}: route {case['path_index']}, wind N{wind[0]:+.1f} "
+        f"E{wind[1]:+.1f} m/s, seed {case['seed']} ({finished})"
+    )
+
+
+def plot_case(index, case, traces, path_output, diagnostics_output):
     waypoints = traces.get(f"path{case['path_index']}_waypoints")
-    true_wind = case["classical"]["wind_ne_mps"]
-    fig = plt.figure(figsize=(13, 7.5), constrained_layout=True)
-    grid = fig.add_gridspec(3, 3, width_ratios=(1.3, 1, 1))
-    top = fig.add_subplot(grid[:, 0])
-    axes = {
-        "cross_track": fig.add_subplot(grid[0, 1]),
-        "altitude": fig.add_subplot(grid[0, 2]),
-        "bank": fig.add_subplot(grid[1, 1:]),
-        "airspeed": fig.add_subplot(grid[2, 1]),
-        "wind": fig.add_subplot(grid[2, 2]),
-    }
+    present = [c for c in CONTROLLERS if c in case]
+    fig, axes = plt.subplots(1, 3, figsize=(14, 4.8), constrained_layout=True)
+    top, side, wind_ax = axes
 
     if waypoints is not None:
         top.plot(waypoints[:, 1], waypoints[:, 0], color=REFERENCE, linestyle="--",
                  linewidth=1.2, label="planned path")
+        planned_distance = np.r_[0.0, np.cumsum(
+            np.linalg.norm(np.diff(waypoints[:, :2], axis=0), axis=1))]
+        side.plot(planned_distance, -waypoints[:, 2], color=REFERENCE,
+                  linestyle="--", linewidth=1.2, label="planned path")
         top.plot(waypoints[0, 1], waypoints[0, 0], "o", color=REFERENCE, markersize=8)
         top.annotate("start", (waypoints[0, 1], waypoints[0, 0]), xytext=(6, -10),
                      textcoords="offset points", fontsize=8, color=TEXT)
 
-    for controller in CONTROLLERS:
+    for controller in present:
         color = COLORS[controller]
         t = _trace(traces, index, controller, "time_s")
         if t is None:
             continue
         position = _trace(traces, index, controller, "position_ned")
         top.plot(position[:, 1], position[:, 0], color=color, label=controller)
-        axes["cross_track"].plot(t, _trace(traces, index, controller, "cross_track_m"),
-                                 color=color)
-        axes["altitude"].plot(t, _trace(traces, index, controller, "altitude_error_m"),
-                              color=color)
-        axes["bank"].plot(t, np.degrees(_trace(traces, index, controller, "roll_rad")),
-                          color=color, label=f"{controller} actual")
-        axes["bank"].plot(t, np.degrees(_trace(traces, index, controller, "bank_command_rad")),
-                          color=color, linestyle=":", linewidth=1.2,
-                          label=f"{controller} command")
-        axes["airspeed"].plot(t, _trace(traces, index, controller, "airspeed_mps"),
-                              color=color)
-        wind = _trace(traces, index, controller, "wind_estimate_ned")
-        axes["wind"].plot(t, wind[:, 0], color=color, label=f"{controller} N")
-        axes["wind"].plot(t, wind[:, 1], color=color, linestyle="--", label=f"{controller} E")
+        actual_distance = np.r_[0.0, np.cumsum(
+            np.linalg.norm(np.diff(position[:, :2], axis=0), axis=1))]
+        side.plot(actual_distance, -position[:, 2], color=color, label=controller)
+        wind_ax.plot(t, _trace(traces, index, controller, "wind_actual_ned")[:, 0],
+                     color=color, label=f"{controller} true N")
+        wind_ax.plot(t, _trace(traces, index, controller, "wind_actual_ned")[:, 1],
+                     color=color, linestyle="--", label=f"{controller} true E")
 
-    top.set_title("Flight path (top-down)", loc="left")
+    top.set_title("Top-down path", loc="left")
     top.set_xlabel("East (m)")
     top.set_ylabel("North (m)")
     top.set_aspect("equal", adjustable="datalim")
     top.legend(loc="best")
+    side.set_title("Altitude path (side view)", loc="left")
+    side.set_xlabel("Along-track distance (m)")
+    side.set_ylabel("Altitude (m)")
+    side.legend(loc="best")
+    wind_ax.set_title("True wind (m/s)", loc="left")
+    wind_ax.set_xlabel("Time (s)")
+    wind_ax.set_ylabel("Wind velocity")
+    wind_ax.legend(loc="best", fontsize=7)
+    fig.suptitle(_case_title(index, case), x=0.01, ha="left", fontweight="bold")
+    fig.savefig(path_output)
+    plt.close(fig)
 
-    for ax in (axes["cross_track"], axes["altitude"]):
-        ax.axhline(0.0, color=REFERENCE, linewidth=1.0)
-    axes["cross_track"].set_title("Cross-track error (m, + = right of path)", loc="left")
-    axes["altitude"].set_title("Altitude error (m)", loc="left")
-    axes["bank"].set_title("Bank angle: actual (solid) vs commanded (dotted), deg", loc="left")
-    axes["bank"].legend(ncol=4, loc="upper right", fontsize=7)
-    axes["airspeed"].axhline(15.0, color=REFERENCE, linestyle="--", linewidth=1.0)
-    axes["airspeed"].set_title("Airspeed (m/s, target 15)", loc="left")
-    for value in true_wind:
-        axes["wind"].axhline(value, color=REFERENCE, linestyle=":", linewidth=1.0)
-    axes["wind"].set_title("Wind estimate (m/s; gray = true N, E)", loc="left")
-    axes["wind"].legend(ncol=2, fontsize=7, loc="best")
-    for name in ("airspeed", "wind"):
-        axes[name].set_xlabel("Time (s)")
+    fig, axes = plt.subplots(3, 2, figsize=(11, 8), constrained_layout=True)
+    airspeed_ax, altitude_ax, wind_ax, cross_track_ax, bank_ax, unused_ax = axes.flat
+    for controller in present:
+        color = COLORS[controller]
+        t = _trace(traces, index, controller, "time_s")
+        if t is None:
+            continue
+        airspeed_ax.plot(t, _trace(traces, index, controller, "airspeed_mps"),
+                         color=color, label=controller)
+        altitude_ax.plot(t, _trace(traces, index, controller, "altitude_error_m"),
+                         color=color, label=controller)
+        wind = _trace(traces, index, controller, "wind_estimate_ned")
+        wind_ax.plot(t, wind[:, 0], color=color, label=f"{controller} N")
+        wind_ax.plot(t, wind[:, 1], color=color, linestyle="--", label=f"{controller} E")
+        cross_track_ax.plot(t, _trace(traces, index, controller, "cross_track_m"),
+                            color=color, label=controller)
+        bank_ax.plot(t, np.degrees(_trace(traces, index, controller, "roll_rad")),
+                     color=color, label=f"{controller} actual")
+        bank_ax.plot(t, np.degrees(_trace(traces, index, controller, "bank_command_rad")),
+                     color=color, linestyle=":", linewidth=1.2,
+                     label=f"{controller} command")
 
-    finished = ", ".join(
-        f"{c}: {'finished' if case[c]['finished'] else 'did not finish'}" for c in CONTROLLERS)
-    fig.suptitle(
-        f"Case {index}: route {case['path_index']}, wind N{true_wind[0]:+.1f} "
-        f"E{true_wind[1]:+.1f} m/s, seed {case['seed']} ({finished})",
-        x=0.01, ha="left", fontweight="bold")
-    fig.savefig(output)
+    airspeed_ax.axhline(15.0, color=REFERENCE, linestyle="--", linewidth=1.0)
+    airspeed_ax.set_title("Airspeed (m/s, target 15)", loc="left")
+    altitude_ax.axhline(0.0, color=REFERENCE, linewidth=1.0)
+    altitude_ax.set_title("Altitude error (m)", loc="left")
+    wind_ax.set_title("Estimated wind (m/s): N solid, E dashed", loc="left")
+    wind_ax.legend(ncol=2, fontsize=7, loc="best")
+    cross_track_ax.axhline(0.0, color=REFERENCE, linewidth=1.0)
+    cross_track_ax.set_title("Cross-track error (m, + = right of path)", loc="left")
+    bank_ax.set_title("Bank angle: actual vs commanded (deg)", loc="left")
+    bank_ax.legend(ncol=2, fontsize=7, loc="best")
+    unused_ax.set_visible(False)
+    for ax in (airspeed_ax, altitude_ax, wind_ax, cross_track_ax, bank_ax):
+        ax.set_xlabel("Time (s)")
+    fig.suptitle(_case_title(index, case), x=0.01, ha="left", fontweight="bold")
+    fig.savefig(diagnostics_output)
     plt.close(fig)
 
 
@@ -258,9 +300,10 @@ def main(argv=None):
             with np.load(trace_path) as loaded:
                 traces = dict(loaded)
             for index, case in enumerate(results):
-                output = out_dir / f"case{index}.png"
-                plot_case(index, case, traces, output)
-                written.append(output)
+                path_output = out_dir / f"case{index}_path.png"
+                diagnostics_output = out_dir / f"case{index}_diagnostics.png"
+                plot_case(index, case, traces, path_output, diagnostics_output)
+                written.extend((path_output, diagnostics_output))
         else:
             print(f"No traces at {trace_path}; skipping flight-path plots "
                   "(re-run rl.evaluate without --no-traces)")
