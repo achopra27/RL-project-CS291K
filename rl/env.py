@@ -69,6 +69,9 @@ class FixedPathEnv(gym.Env):
     The action is normalized ``(phi_c, theta_c, Va_c)``. Inner roll, pitch and
     airspeed loops remain deterministic. The optional expert runs the existing
     guidance and autopilot on the same measurements and can provide DAgger labels.
+    While the policy flies, the expert's outer-loop integrators are held (see
+    ``_query_expert``): its commands are never applied, so integrating the errors
+    the policy leaves would wind them up and saturate the labels.
 
     A new ``PlannedPath`` can be supplied in ``reset(options={"path": path})``.
     Path creation is deliberately left outside the environment.
@@ -219,7 +222,7 @@ class FixedPathEnv(gym.Env):
         measurement = self._measurement
         if self.controller == "classical" or self.query_expert:
             start = time.perf_counter()
-            expert_u = self.expert.action(measurement, *self._guide_commands)
+            expert_u = self._query_expert(measurement)
             expert_seconds = time.perf_counter() - start
             expert_action = self.encode_action(
                 self.expert.last["phi_c"], self.expert.last["theta_c"], self.expert.last["va_c"])
@@ -292,6 +295,30 @@ class FixedPathEnv(gym.Env):
         if expert_action is not None:
             info["expert_action"] = expert_action.copy()
         return next_observation.copy(), float(reward), terminated, truncated, info
+
+    def _query_expert(self, measurement):
+        """Run the classical autopilot on ``measurement`` and return its actuator commands.
+
+        When the classical controller flies, this is just ``Autopilot.action``. When the
+        policy flies, the expert's commands are only labels, so the aircraft never
+        responds to them. Integrating the errors the policy leaves would then wind the
+        expert's integrators up without bound (the altitude integral reached ~13x its
+        expert-flight peak, pinning the pitch label at its limit) and teach the policy
+        commands unrelated to the current state. The course and altitude/airspeed
+        integrators are therefore held at their values before the call, except that a
+        longitudinal mode switch keeps its bumpless-transfer reset.
+        """
+        if self.controller == "classical":
+            return self.expert.action(measurement, *self._guide_commands)
+
+        course, longitudinal = self.expert.course, self.expert.longitudinal
+        held = (course.integral, longitudinal.altitude.integral,
+                longitudinal.airspeed.integral, longitudinal.mode)
+        expert_u = self.expert.action(measurement, *self._guide_commands)
+        course.integral = held[0]
+        if longitudinal.mode == held[3]:
+            longitudinal.altitude.integral, longitudinal.airspeed.integral = held[1], held[2]
+        return expert_u
 
     def _update_estimator(self, measurement, force=False):
         if self.ekf is None or (not force and self.step_count % self.estimator_period != 0):

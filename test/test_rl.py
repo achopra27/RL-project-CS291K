@@ -154,3 +154,25 @@ def test_wind_schedule_episode_evolves_wind():
 def test_observation_dim_is_30():
     """Verify the observation space has the expected 30 features."""
     assert OBSERVATION_DIM == 30
+
+def test_expert_labels_do_not_wind_up_while_policy_flies():
+    """The policy pitches down; the expert's labels must track the state, not saturate."""
+    env = FixedPathEnv(straight_path(), controller="policy", query_expert=True,
+                       estimator=False, sensors=False, max_episode_seconds=3.0, trim=TRIM)
+    try:
+        env.reset(seed=4)
+        nose_down = FixedPathEnv.encode_action(0.0, np.radians(-5.0), 15.0)
+        labels = []
+        while True:
+            _, _, terminated, truncated, info = env.step(nose_down)
+            labels.append(FixedPathEnv.decode_action(info["expert_action"])[1])
+            if terminated or truncated:
+                break
+        assert env.expert.longitudinal.mode.value == "hold"
+        assert env.expert.longitudinal.altitude.integral == 0.0
+        assert env.expert.course.integral == 0.0
+        # the altitude error grows, so the label asks for more pitch, but stays proportional
+        assert labels[-1] > labels[0]
+        assert np.degrees(max(labels)) < 20.0
+    finally:
+        env.close()
