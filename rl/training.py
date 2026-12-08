@@ -154,8 +154,8 @@ def build_default_paths(plan_wind=(0.0, 0.0), num_random=8, seed=42):
 # ---------------------------------------------------------------------------
 
 def random_wind_schedule(rng, path, forecast_limit=5.0,
-                         drift_magnitude=2.0, drift_interval=(8.0, 15.0),
-                         drift_duration=(5.0, 8.0)):
+                         drift_magnitude=3.0, drift_interval=(8.0, 12.0),
+                         drift_duration=(3.0, 8.0)):
     """Create a WindSchedule with forecast-relative initial wind + slow drifts.
 
     Parameters
