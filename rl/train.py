@@ -98,24 +98,23 @@ def _ppo(args):
         print(f"Completed environment steps: {history['updates'][-1]['steps']}")
 
 
-def _add_common(parser):
-    parser.add_argument("--seed", type=int, default=0)
-    parser.add_argument("--plan-wind-n", type=float, default=0.0)
-    parser.add_argument("--plan-wind-e", type=float, default=0.0)
-    parser.add_argument("--forecast-limit", type=float, default=5.0,
-                        help="max wind offset from path forecast [m/s]")
-    parser.add_argument("--drift-magnitude", type=float, default=2.0,
-                        help="max per-event wind drift delta [m/s]")
-    parser.add_argument("--num-random-paths", type=int, default=8,
-                        help="number of random 3D paths in fallback pool")
-    parser.add_argument("--verbose", "-v", action="store_true",
-                        help="print per-episode path corners and progress")
-
-
 def main(argv=None):
     torch.set_num_threads(1)
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+
+    def _add_common(parser):
+        parser.add_argument("--seed", type=int, default=0)
+        parser.add_argument("--plan-wind-n", type=float, default=0.0)
+        parser.add_argument("--plan-wind-e", type=float, default=0.0)
+        parser.add_argument("--forecast-limit", type=float, default=5.0,
+                            help="max wind offset from path forecast [m/s]")
+        parser.add_argument("--drift-magnitude", type=float, default=2.0,
+                            help="max per-event wind drift delta [m/s]")
+        parser.add_argument("--num-random-paths", type=int, default=8,
+                            help="number of random 3D paths in fallback pool")
+        parser.add_argument("--verbose", "-v", action="store_true",
+                            help="print per-episode path corners and progress")
 
     dagger = commands.add_parser(
         "dagger", help="collect expert labels and train a BC policy")
@@ -134,7 +133,7 @@ def main(argv=None):
     ppo = commands.add_parser(
         "ppo", help="fine-tune a DAgger/BC checkpoint with PPO")
     _add_common(ppo)
-    ppo.add_argument("--checkpoint", required=True)
+    ppo.add_argument("--checkpoint", default="rl/models/dagger_policy.pt")
     ppo.add_argument("--steps", type=int, default=100000)
     ppo.add_argument("--rollout-steps", type=int, default=1024)
     ppo.add_argument("--output", default="rl/models/ppo_policy.pt")

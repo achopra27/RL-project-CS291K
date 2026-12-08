@@ -178,7 +178,7 @@ def main(argv=None):
     torch.set_num_threads(1)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkpoint", required=True)
-    parser.add_argument("--output", default="rl/results/comparison.json")
+    parser.add_argument("--output", type=str)
     parser.add_argument("--episodes-per-condition", type=int, default=1)
     parser.add_argument("--plan-wind-n", type=float, default=0.0)
     parser.add_argument("--plan-wind-e", type=float, default=0.0)
@@ -214,7 +214,7 @@ def main(argv=None):
     seeds = range(args.seed, args.seed + args.episodes_per_condition)
     results = compare(policy, paths, winds, seeds, verbose=args.verbose)
 
-    output = Path(args.output)
+    output = Path(args.output) if args.output is not None else Path(f"rl/results/comparison_{metadata["stage"]}.json")
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps({
         "policy_metadata": metadata,

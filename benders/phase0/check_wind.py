@@ -1,6 +1,7 @@
-from pyfly.pyfly import PyFly
-from pyfly.pid_controller import PIDController
+import matplotlib.pyplot as plt
 import numpy as np
+from pyfly.pid_controller import PIDController
+from pyfly.pyfly import PyFly
 
 sim = PyFly(config_kw={"turbulence": False})   # uses the bundled X8 config and parameters
 sim.seed(0)                                    # always pass a number; seed() with no argument fails
@@ -22,7 +23,6 @@ for _ in range(int(120 / sim.dt)):             # 120 s at dt = 0.01 s
         print("Terminated:", info)
         break
 
-import matplotlib.pyplot as plt
 log = np.array(log)
 print(log.shape)
 np.savetxt('results/log_check_wind.csv', log, fmt='%.4f', delimiter='\t', newline='\n', 

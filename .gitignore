@@ -1,14 +1,15 @@
+# python bytecode
+__pycache__/
+*.pyc
+
 # environments
 .venv
 .env
 
+# generated
 .pytest_cache
+rl/models/
+rl/results/
 
 # reference papers (publisher PDFs, not for redistribution)
 bendersetal/refs/
-bendersetal/rl/models/
-
-
-# python bytecode
-__pycache__/
-*.pyc
