@@ -29,6 +29,19 @@ class PPOConfig:
     entropy_coefficient: float = 0.005
     learning_rate: float = 3e-4
     max_grad_norm: float = 0.5
+    #: Trust-region guard: stop the inner update epochs once the mean
+    #: approximate KL divergence between the pre-update policy and the
+    #: post-update policy exceeds this.  ``None`` disables early stopping.
+    #: A small value (e.g. 0.01-0.03) keeps PPO from drifting away from a
+    #: warm-started behaviour-cloning policy.
+    target_kl: float | None = 0.02
+    #: KL-divergence penalty coefficient.  When > 0 and a ``reference_policy``
+    #: is supplied to :func:`train_ppo`, the analytical KL(current || reference)
+    #: at each observation is subtracted from the environment reward:
+    #:   reward_t = r_env - kl_coef * KL(pi_current || pi_reference)
+    #: This anchors fine-tuning to the behaviour-cloning policy (RLHF-style
+    #: regularisation).  ``0.0`` disables the penalty (default).
+    kl_coef: float = 0.0
 
 
 # ---------------------------------------------------------------------------
@@ -468,20 +481,81 @@ def train_dagger(
 # PPO fine-tuning with checkpoint support
 # ---------------------------------------------------------------------------
 
-def train_ppo(policy, env, paths, total_steps, config=None,
-              plan_wind=(0.0, 0.0),
-              forecast_limit=5.0, drift_magnitude=2.0, seed=0,
-              checkpoint_callback=None, verbose=False):
-    """On-policy PPO fine-tuning with GAE and bounded Gaussian actions.
+def _analytical_kl(current, reference, observations):
+    """Analytical KL(current || reference) for tanh-squashed Gaussian policies.
+
+    Because tanh is a monotone bijection, the KL of the pushforward (action)
+    distributions equals the KL of the latent (pre-tanh) Gaussians.  For
+    diagonal Gaussians this has a closed-form:
+
+        KL = sum_d [ log_std_ref_d - log_std_cur_d
+                    + (exp(2*log_std_cur_d) + (mu_cur_d - mu_ref_d)^2
+                      - exp(2*log_std_ref_d)) / (2*exp(2*log_std_ref_d))
+                    - 0.5 ]
 
     Parameters
     ----------
+    current, reference : ActorCritic modules
+        The current (being trained) and frozen reference policy.
+    observations : Tensor of shape (B, obs_dim)
+        Batch of observations at which to evaluate the divergence.
+
+    Returns
+    -------
+    Tensor of shape (B,) — per-observation KL divergence (non-negative).
+    """
+    with torch.no_grad():
+        mu_cur = current.actor(observations)
+        mu_ref = reference.actor(observations)
+        log_std_cur = torch.clamp(current.log_std, -5.0, 1.0)
+        log_std_ref = torch.clamp(reference.log_std, -5.0, 1.0)
+
+        var_cur = torch.exp(2.0 * log_std_cur)
+        var_ref = torch.exp(2.0 * log_std_ref)
+
+        # KL(P || Q) where P = current, Q = reference
+        # = log(sigma_Q / sigma_P) + (sigma_P^2 + (mu_P - mu_Q)^2 - sigma_Q^2) / (2*sigma_Q^2) - 0.5
+        kl = ((log_std_ref - log_std_cur)
+              + (var_cur + (mu_cur - mu_ref) ** 2 - var_ref)
+              / (2.0 * var_ref)
+              - 0.5)
+        return kl.sum(dim=-1).clamp(min=0.0)
+
+
+def train_ppo(policy, env, paths, total_steps, config=None,
+              plan_wind=(0.0, 0.0),
+              forecast_limit=5.0, drift_magnitude=2.0, seed=0,
+              checkpoint_callback=None, verbose=False,
+              reference_policy=None):
+    """On-policy PPO fine-tuning with GAE, bounded Gaussian actions, and
+    optional KL-divergence reward penalty.
+
+    Parameters
+    ----------
+    reference_policy : ActorCritic, optional
+        A frozen copy of the behaviour-cloning policy.  When supplied together
+        with ``config.kl_coef > 0``, the analytical KL(current || reference) is
+        computed at each observation during rollout collection and subtracted
+        from the environment reward:
+
+            reward_t = r_env - kl_coef * KL(π_current ‖ π_reference)
+
+        This RLHF-style penalty prevents the policy from drifting far from the
+        BC warm-start.  The reference policy's parameters are never updated.
     checkpoint_callback : callable, optional
         Called as ``checkpoint_callback(policy, state_dict)`` after each PPO
         update.  ``state_dict`` contains everything needed for resume:
         optimizer, rng state, steps completed, history.
     verbose : bool
         Print per-episode path corners when a new episode starts.
+
+    The KL divergence between the pre-update policy and the policy after each
+    inner update epoch is tracked (``approx_kl``, a k3 estimator derived from the
+    clipped probability ratio).  When ``config.target_kl`` is set and a full
+    epoch's mean KL exceeds it, remaining update epochs are skipped for that
+    batch (trust-region early stopping).  This is *separate* from the
+    ``kl_coef`` reward penalty — both mechanisms anchor fine-tuning but operate
+    at different levels (loss vs. reward).
     """
     if total_steps < 1:
         raise ValueError("total_steps must be positive")
@@ -490,6 +564,13 @@ def train_ppo(policy, env, paths, total_steps, config=None,
     torch.manual_seed(seed)
     optimizer = torch.optim.Adam(policy.parameters(), lr=config.learning_rate)
     device = next(policy.parameters()).device
+    # Freeze reference policy for KL penalty (no gradients, no updates).
+    use_kl_penalty = (reference_policy is not None and config.kl_coef > 0.0)
+    if use_kl_penalty:
+        reference_policy = reference_policy.to(device)
+        reference_policy.eval()
+        for param in reference_policy.parameters():
+            param.requires_grad = False
     obs, _ = env.reset(options=sample_episode_options(
         rng, paths, plan_wind=plan_wind,
         forecast_limit=forecast_limit,
@@ -504,10 +585,19 @@ def train_ppo(policy, env, paths, total_steps, config=None,
         episode_returns = []
         episode_return = 0.0
 
+        kl_penalties = []  # track per-step KL for diagnostics
         for _ in range(update_steps):
             action, log_prob, value = policy.act(obs)
             next_obs, reward, terminated, truncated, _ = env.step(action)
             done = terminated or truncated
+            # --- KL-divergence reward penalty (RLHF-style) ---
+            if use_kl_penalty:
+                obs_tensor = torch.as_tensor(
+                    obs, dtype=torch.float32, device=device).unsqueeze(0)
+                kl_val = _analytical_kl(policy, reference_policy,
+                                        obs_tensor).item()
+                kl_penalties.append(kl_val)
+                reward = reward - config.kl_coef * kl_val
             if terminated:
                 next_value = 0.0
             else:
@@ -571,8 +661,10 @@ def train_ppo(policy, env, paths, total_steps, config=None,
 
         batch_size = min(config.minibatch_size, update_steps)
         losses = []
+        mean_kl = None
         for _ in range(config.update_epochs):
             indices = torch.randperm(update_steps)
+            kl_values = []
             for start in range(0, update_steps, batch_size):
                 batch = indices[start:start + batch_size]
                 log_prob, entropy, value = policy.evaluate_actions(
@@ -596,10 +688,22 @@ def train_ppo(policy, env, paths, total_steps, config=None,
                     policy.parameters(), config.max_grad_norm)
                 optimizer.step()
                 losses.append(float(loss.detach()))
+                # Unbiased low-variance (k3) estimator of KL(old || new) from
+                # the pre-update probability ratio; measures how far this
+                # minibatch moved the policy in policy-parameter space.
+                kl_values.append(float(
+                    ((ratio - 1.0) - torch.log(ratio)).mean().detach()))
+
+            mean_kl = float(np.mean(kl_values))
+            if config.target_kl is not None and mean_kl > config.target_kl:
+                break
 
         history["updates"].append({
             "steps": steps_done,
             "mean_loss": float(np.mean(losses)),
+            "approx_kl": mean_kl,
+            "mean_kl_penalty": (float(np.mean(kl_penalties))
+                                if kl_penalties else None),
             "mean_return": (float(np.mean(episode_returns))
                            if episode_returns else None),
         })

@@ -87,6 +87,14 @@ def _ppo(args):
     policy, metadata = load_policy(args.checkpoint, device=device)
     env = FixedPathEnv(paths[0], controller="policy")
 
+    # Load reference policy for KL penalty (frozen copy of the BC checkpoint).
+    reference_policy = None
+    if args.kl_coef > 0.0:
+        reference_policy, _ = load_policy(args.checkpoint, device=device)
+        if args.verbose:
+            print(f"Loaded reference policy for KL penalty "
+                  f"(kl_coef={args.kl_coef})")
+
     def _checkpoint_cb(pol, state):
         cp = Path(args.output).with_suffix(".checkpoint.pt")
         save_policy(pol, cp, {**metadata, **state})
@@ -94,13 +102,17 @@ def _ppo(args):
     try:
         history = train_ppo(
             policy, env, paths, total_steps=args.steps,
-            config=PPOConfig(rollout_steps=args.rollout_steps),
+            config=PPOConfig(rollout_steps=args.rollout_steps,
+                             target_kl=(args.target_kl
+                                        if args.target_kl > 0.0 else None),
+                             kl_coef=args.kl_coef),
             plan_wind=plan_wind,
             forecast_limit=args.forecast_limit,
             drift_magnitude=args.drift_magnitude,
             seed=args.seed,
             checkpoint_callback=_checkpoint_cb if args.checkpoint_every else None,
             verbose=args.verbose,
+            reference_policy=reference_policy,
         )
     finally:
         env.close()
@@ -159,6 +171,13 @@ def main(argv=None):
     ppo.add_argument("--checkpoint", default="rl/models/dagger_policy.pt")
     ppo.add_argument("--steps", type=int, default=100000)
     ppo.add_argument("--rollout-steps", type=int, default=1024)
+    ppo.add_argument("--target-kl", type=float, default=0.02,
+                     help="trust-region KL guard; stop update epochs when mean "
+                     "approx KL exceeds this (<=0 disables early stopping)")
+    ppo.add_argument("--kl-coef", type=float, default=0.0,
+                     help="KL-divergence penalty coefficient (RLHF-style); "
+                     "anchors fine-tuning to the BC reference policy "
+                     "(0.0 disables, default)")
     ppo.add_argument("--output", default="rl/models/ppo_policy.pt")
     ppo.add_argument("--checkpoint-every", action="store_true",
                      help="save a checkpoint after each PPO update")

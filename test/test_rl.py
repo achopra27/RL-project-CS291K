@@ -176,3 +176,43 @@ def test_expert_labels_do_not_wind_up_while_policy_flies():
         assert np.degrees(max(labels)) < 20.0
     finally:
         env.close()
+
+
+def test_analytical_kl_zero_when_policy_equals_reference():
+    """KL(current || reference) must be exactly 0 when they share parameters."""
+    import torch
+
+    from rl.training import _analytical_kl
+
+    policy = ActorCritic(PolicyConfig(hidden_sizes=(16, 16)))
+    # Use the exact same policy as reference — KL must be 0.
+    reference = ActorCritic(PolicyConfig(hidden_sizes=(16, 16)))
+    # Copy parameters so both have identical weights.
+    import copy
+    reference = copy.deepcopy(policy)
+
+    obs = torch.randn(4, 30, dtype=torch.float32)
+    kl = _analytical_kl(policy, reference, obs)
+    assert torch.allclose(kl, torch.zeros(4), atol=1e-6)
+
+
+def test_analytical_kl_positive_when_policies_differ():
+    """KL must be strictly positive when policies have different parameters."""
+    import copy
+
+    import torch
+
+    from rl.training import _analytical_kl
+
+    policy = ActorCritic(PolicyConfig(hidden_sizes=(16, 16)))
+    reference = copy.deepcopy(policy)
+    # Perturb the actor weights of the reference to make them differ.
+    with torch.no_grad():
+        for p in reference.actor.parameters():
+            p.add_(torch.randn_like(p) * 0.5)
+
+    obs = torch.randn(4, 30, dtype=torch.float32)
+    kl = _analytical_kl(policy, reference, obs)
+    assert torch.all(kl > 0.0)
+    # KL should be non-negative by construction
+    assert torch.all(kl >= 0.0)
