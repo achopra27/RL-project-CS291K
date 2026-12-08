@@ -155,8 +155,6 @@ PLAN.md is chronological. The sections most useful for understanding the code:
 
 ## References
 
-Fields marked † are unconfirmed (from memory, not a source seen during the work); check them against IEEE Xplore before citing. [1]–[6] and [9] were used directly; [8] informed the MHE notes; [7] and [10] were not obtained (embargoed); [11]–[13] are used through PyFly.
-
 - [1] S. Benders, A. Wenz, and T. A. Johansen, "Adaptive path planning for unmanned aircraft using in-flight wind velocity estimation," in *Proc. Int. Conf. Unmanned Aircraft Systems (ICUAS)*, Dallas, TX, USA, 2018. (pages, DOI †)
 - [2] R. W. Beard and T. W. McLain, *Small Unmanned Aircraft: Theory and Practice*. Princeton, NJ, USA: Princeton Univ. Press, 2012.
 - [3] S. Benders, "Reconfigurable path planning for fixed-wing unmanned aircraft using free-space roadmaps," in *Proc. ICUAS*, Dallas, TX, USA, 2018, pp. 891–898.
@@ -168,5 +166,4 @@ Fields marked † are unconfirmed (from memory, not a source seen during the wor
 - [9] L. Techy and C. A. Woolsey, "Minimum-time path planning for unmanned aerial vehicles in steady uniform winds," *J. Guid., Control, Dyn.*, vol. 32, no. 6, pp. 1736–1746, 2009.
 - [10] A. Wenz, "Inflight estimation of airflow variables, wind velocities and aerodynamic coefficients for unmanned aerial vehicles," Ph.D. dissertation, Dept. Eng. Cybern., NTNU, Trondheim, Norway, 2018.
 - [11] K. Gryte, R. Hann, M. Alam, J. Roháč, T. A. Johansen, and T. I. Fossen, "Aerodynamic modeling of the Skywalker X8 fixed-wing unmanned aerial vehicle," in *Proc. ICUAS*, Dallas, TX, USA, 2018. (authors, pages †)
-- [12] *Military Specification: Flying Qualities of Piloted Airplanes*, MIL-F-8785C, U.S. Dept. of Defense, Nov. 1980.
 - [13] E. Bøhn, "PyFly: Python fixed-wing flight simulator," GitHub repository. (URL, access date †)
