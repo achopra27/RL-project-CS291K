@@ -152,3 +152,21 @@ PLAN.md is chronological. The sections most useful for understanding the code:
 - **Phase 1 results:** autopilot design, including the PyFly inertia finding.
 - **Phase 2, 3, 4:** planner, estimator and scenario results against the paper's tables.
 - **Module map** and **The GNC system and system-level checks:** the structure described above.
+
+## References
+
+Fields marked † are unconfirmed (from memory, not a source seen during the work); check them against IEEE Xplore before citing. [1]–[6] and [9] were used directly; [8] informed the MHE notes; [7] and [10] were not obtained (embargoed); [11]–[13] are used through PyFly.
+
+- [1] S. Benders, A. Wenz, and T. A. Johansen, "Adaptive path planning for unmanned aircraft using in-flight wind velocity estimation," in *Proc. Int. Conf. Unmanned Aircraft Systems (ICUAS)*, Dallas, TX, USA, 2018. (pages, DOI †)
+- [2] R. W. Beard and T. W. McLain, *Small Unmanned Aircraft: Theory and Practice*. Princeton, NJ, USA: Princeton Univ. Press, 2012.
+- [3] S. Benders, "Reconfigurable path planning for fixed-wing unmanned aircraft using free-space roadmaps," in *Proc. ICUAS*, Dallas, TX, USA, 2018, pp. 891–898.
+- [4] S. Benders and S. Schopferer, "A line-graph path planner for performance constrained fixed-wing UAVs in wind fields," in *Proc. ICUAS*, Miami, FL, USA, 2017, pp. 79–86.
+- [5] S. Schopferer and T. Pfeifer, "Performance-aware flight path planning for unmanned aircraft in uniform wind fields," in *Proc. ICUAS*, Denver, CO, USA, 2015, pp. 1138–1147.
+- [6] A. Wenz, T. A. Johansen, and A. Cristofaro, "Combining model-free and model-based angle of attack estimation for small fixed-wing UAVs using a standard sensor suite," in *Proc. ICUAS*, Arlington, VA, USA†, 2016, pp. 624–632, doi: 10.1109/ICUAS.2016.7502583.
+- [7] A. Wenz and T. A. Johansen, "Estimation of wind velocities and aerodynamic coefficients for UAVs using standard autopilot sensors and a moving horizon estimator," in *Proc. ICUAS*, Miami, FL, USA†, 2017, pp. 1267–1276, doi: 10.1109/ICUAS.2017.7991443.
+- [8] A. Wenz and T. A. Johansen, "Moving horizon estimation of air data parameters for UAVs," *IEEE Trans. Aerosp. Electron. Syst.*† (journal, volume and pages †; the accepted manuscript was titled "AoA_MHE_JIRS").
+- [9] L. Techy and C. A. Woolsey, "Minimum-time path planning for unmanned aerial vehicles in steady uniform winds," *J. Guid., Control, Dyn.*, vol. 32, no. 6, pp. 1736–1746, 2009.
+- [10] A. Wenz, "Inflight estimation of airflow variables, wind velocities and aerodynamic coefficients for unmanned aerial vehicles," Ph.D. dissertation, Dept. Eng. Cybern., NTNU, Trondheim, Norway, 2018.
+- [11] K. Gryte, R. Hann, M. Alam, J. Roháč, T. A. Johansen, and T. I. Fossen, "Aerodynamic modeling of the Skywalker X8 fixed-wing unmanned aerial vehicle," in *Proc. ICUAS*, Dallas, TX, USA, 2018. (authors, pages †)
+- [12] *Military Specification: Flying Qualities of Piloted Airplanes*, MIL-F-8785C, U.S. Dept. of Defense, Nov. 1980.
+- [13] E. Bøhn, "PyFly: Python fixed-wing flight simulator," GitHub repository. (URL, access date †)
