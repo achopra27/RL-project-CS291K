@@ -1,5 +1,21 @@
 # RL Environment & Training Changes
 
+## CUDA Support
+```
+train.py CLI
+    │
+    └─ _resolve_device() → "cpu" or "cuda"
+           │
+           ├─ ActorCritic().to(device)          # model on target device
+           ├─ load_policy(..., device=device)   # checkpoint → target device
+           │
+           └─ train_dagger / train_ppo
+                  │
+                  └─ device = next(policy.parameters()).device  # read from model
+                         │
+                         └─ all torch.as_tensor(..., device=device)
+```
+
 ## Context
 
 We are training an RL policy to follow pre-planned paths for a fixed-wing UAV (Skywalker X8) in wind. The baseline is a classical autopilot from Benders et al. (2018) that already handles wind well — it uses an EKF wind estimate for crab-angle compensation and a LOS guidance law. Our earlier analysis showed that at ≤8 m/s steady wind the classical controller keeps cross-track error to a ~3m RMS floor, mostly from turn lag and LOS damping. This means the RL agent won't beat the classical controller by doing the same job slightly better — it needs harder conditions and richer information to demonstrate an advantage.

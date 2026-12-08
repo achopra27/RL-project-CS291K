@@ -266,7 +266,7 @@ class FixedPathEnv(gym.Env):
             -0.25 * (metrics["e_h"] / 20.0) ** 2
             -0.1 * ((va - 15.0) / 5.0) ** 2
             +0.05 * progress_delta / max(15.0 * self.dt, 1e-6)
-            -0.01 * float(np.sum((np.asarray(applied_action) - self._last_action) ** 2))
+            -0.05 * float(np.sum((np.asarray(applied_action) - self._last_action) ** 2))
         )
         self._last_action = np.asarray(applied_action, dtype=np.float32)
         self._observation = next_observation

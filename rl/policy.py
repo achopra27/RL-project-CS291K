@@ -51,7 +51,8 @@ class ActorCritic(nn.Module):
 
     def act(self, observation, deterministic=False):
         """Return a normalized action, its log probability, and its value estimate."""
-        obs = torch.as_tensor(observation, dtype=torch.float32)
+        obs = torch.as_tensor(observation, dtype=torch.float32,
+                              device=self.log_std.device)
         if obs.ndim == 1:
             obs = obs.unsqueeze(0)
         with torch.no_grad():

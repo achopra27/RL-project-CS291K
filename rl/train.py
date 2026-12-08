@@ -4,6 +4,20 @@ from pathlib import Path
 
 import torch
 
+
+def _resolve_device(requested: str) -> str:
+    """Resolve a device string, auto-detecting CUDA when requested."""
+    if requested == "auto":
+        return "cuda" if torch.cuda.is_available() else "cpu"
+    if requested == "cuda" and not torch.cuda.is_available():
+        raise RuntimeError(
+            "CUDA requested but not available. "
+            "Check that NVIDIA drivers are installed and torch was "
+            "built with CUDA support."
+        )
+    return requested
+
+
 from .env import FixedPathEnv
 from .policy import ActorCritic, PolicyConfig, load_policy, save_policy
 from .training import PPOConfig, build_default_paths, train_dagger, train_ppo
@@ -18,12 +32,15 @@ def _paths(args):
 
 
 def _dagger(args):
+    device = _resolve_device(args.device)
+    if args.verbose and device == "cuda":
+        print(f"Using CUDA device: {torch.cuda.get_device_name(0)}")
     torch.manual_seed(args.seed)
     plan_wind = (args.plan_wind_n, args.plan_wind_e)
     paths = _paths(args)
     if args.verbose:
         print(f"Built fallback pool: {len(paths)} paths")
-    policy = ActorCritic(PolicyConfig())
+    policy = ActorCritic(PolicyConfig()).to(device)
     expert_env = FixedPathEnv(paths[0], controller="classical", query_expert=True)
     learner_env = FixedPathEnv(paths[0], controller="policy", query_expert=True)
     try:
@@ -60,11 +77,14 @@ def _dagger(args):
 
 
 def _ppo(args):
+    device = _resolve_device(args.device)
+    if args.verbose and device == "cuda":
+        print(f"Using CUDA device: {torch.cuda.get_device_name(0)}")
     plan_wind = (args.plan_wind_n, args.plan_wind_e)
     paths = _paths(args)
     if args.verbose:
         print(f"Built fallback pool: {len(paths)} paths")
-    policy, metadata = load_policy(args.checkpoint)
+    policy, metadata = load_policy(args.checkpoint, device=device)
     env = FixedPathEnv(paths[0], controller="policy")
 
     def _checkpoint_cb(pol, state):
@@ -113,6 +133,9 @@ def main(argv=None):
                             help="max per-event wind drift delta [m/s]")
         parser.add_argument("--num-random-paths", type=int, default=8,
                             help="number of random 3D paths in fallback pool")
+        parser.add_argument("--device", default="auto",
+                            choices=["auto", "cpu", "cuda"],
+                            help="compute device (default: auto-detect)")
         parser.add_argument("--verbose", "-v", action="store_true",
                             help="print per-episode path corners and progress")
 

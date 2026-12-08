@@ -323,9 +323,12 @@ def train_behavior_cloning(policy, observations, actions, epochs=10,
         raise ValueError(
             "behavior-cloning data must contain matching non-empty "
             "observations and actions")
+    device = next(policy.actor.parameters()).device
     optimizer = torch.optim.Adam(policy.actor.parameters(), lr=learning_rate)
-    obs_tensor = torch.as_tensor(observations, dtype=torch.float32)
-    action_tensor = torch.as_tensor(actions, dtype=torch.float32)
+    obs_tensor = torch.as_tensor(observations, dtype=torch.float32,
+                                 device=device)
+    action_tensor = torch.as_tensor(actions, dtype=torch.float32,
+                                    device=device)
     losses = []
     for _ in range(epochs):
         indices = torch.randperm(len(obs_tensor))
@@ -488,6 +491,7 @@ def train_ppo(policy, env, paths, total_steps, config=None,
     rng = np.random.default_rng(seed)
     torch.manual_seed(seed)
     optimizer = torch.optim.Adam(policy.parameters(), lr=config.learning_rate)
+    device = next(policy.parameters()).device
     obs, _ = env.reset(options=sample_episode_options(
         rng, paths, plan_wind=plan_wind,
         forecast_limit=forecast_limit,
@@ -511,8 +515,8 @@ def train_ppo(policy, env, paths, total_steps, config=None,
             else:
                 with torch.no_grad():
                     next_value = float(policy.value(
-                        torch.as_tensor(next_obs, dtype=torch.float32
-                                        ).unsqueeze(0))[0].item())
+                        torch.as_tensor(next_obs, dtype=torch.float32,
+                                       device=device).unsqueeze(0))[0].item())
 
             observations.append(obs)
             actions.append(action)
@@ -535,30 +539,37 @@ def train_ppo(policy, env, paths, total_steps, config=None,
                     verbose=verbose))
 
         obs_tensor = torch.as_tensor(
-            np.asarray(observations), dtype=torch.float32)
+            np.asarray(observations), dtype=torch.float32,
+            device=device)
         action_tensor = torch.as_tensor(
-            np.asarray(actions), dtype=torch.float32)
+            np.asarray(actions), dtype=torch.float32,
+            device=device)
         old_log_prob_tensor = torch.as_tensor(
-            log_probs, dtype=torch.float32)
-        value_tensor = torch.as_tensor(values, dtype=torch.float32)
+            log_probs, dtype=torch.float32,
+            device=device)
+        value_tensor = torch.as_tensor(values, dtype=torch.float32,
+                                       device=device)
         reward_array = np.asarray(rewards, dtype=np.float32)
         next_value_array = np.asarray(next_values, dtype=np.float32)
         done_array = np.asarray(dones, dtype=np.float32)
 
         advantages = np.zeros_like(reward_array)
         gae = 0.0
+        value_cpu = value_tensor.detach().cpu().numpy()
         for index in reversed(range(update_steps)):
             delta = (reward_array[index]
                      + config.gamma * next_value_array[index]
-                     - value_tensor[index].item())
+                     - value_cpu[index])
             gae = (delta + config.gamma * config.gae_lambda
                    * (1.0 - done_array[index]) * gae)
             advantages[index] = gae
-        returns = advantages + value_tensor.numpy()
+        returns = advantages + value_cpu
         advantages = ((advantages - advantages.mean())
                       / (advantages.std() + 1e-8))
-        advantage_tensor = torch.as_tensor(advantages, dtype=torch.float32)
-        return_tensor = torch.as_tensor(returns, dtype=torch.float32)
+        advantage_tensor = torch.as_tensor(
+            advantages, dtype=torch.float32, device=device)
+        return_tensor = torch.as_tensor(
+            returns, dtype=torch.float32, device=device)
 
         batch_size = min(config.minibatch_size, update_steps)
         losses = []
