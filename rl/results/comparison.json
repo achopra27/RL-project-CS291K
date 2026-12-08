@@ -1,0 +1,140 @@
+{
+  "policy_metadata": {
+    "stage": "ppo_finetuning",
+    "initial_checkpoint": "rl/models/dagger_policy.pt",
+    "initial_metadata": {
+      "stage": "dagger_bc",
+      "history": {
+        "bc_loss": [
+          0.12419665655629201,
+          0.06285083937374028,
+          0.39140346007687704,
+          0.15872564237742198
+        ],
+        "expert_returns": [
+          1.969650409602968
+        ],
+        "dagger_episodes": [
+          {
+            "iteration": 1,
+            "returns": [
+              -104.23487147931301
+            ],
+            "dataset_size": 10724
+          }
+        ]
+      }
+    },
+    "history": {
+      "updates": [
+        {
+          "steps": 1024,
+          "mean_loss": 0.05236396656255238,
+          "mean_return": null
+        },
+        {
+          "steps": 2048,
+          "mean_loss": 0.07181555349961855,
+          "mean_return": null
+        }
+      ]
+    }
+  },
+  "planning_wind_ne_mps": [
+    0.0,
+    0.0
+  ],
+  "offline_planning_seconds": 0.0016970739816315472,
+  "results": [
+    {
+      "path_index": 0,
+      "wind_index": 0,
+      "seed": 0,
+      "classical": {
+        "finished": true,
+        "termination": null,
+        "simulated_seconds": 79.48,
+        "wall_seconds": 40.30082352500176,
+        "real_time_factor": 1.9721681357377803,
+        "controller_seconds": 0.6772585099097341,
+        "policy_inference_seconds": 0.0,
+        "cross_track_rms_m": 2.306988948483551,
+        "cross_track_max_m": 8.363077742500707,
+        "altitude_error_rms_m": 0.3492956303649619,
+        "airspeed_error_rms_mps": 0.08327729555106249,
+        "airspeed_min_mps": 14.587015701944914,
+        "max_abs_bank_deg": 32.45292991429898,
+        "max_abs_alpha_deg": 4.574022837882711,
+        "wind_ne_mps": [
+          -5.0,
+          0.0
+        ]
+      },
+      "learned": {
+        "finished": true,
+        "termination": null,
+        "simulated_seconds": 80.5,
+        "wall_seconds": 49.672741329995915,
+        "real_time_factor": 1.620607154841853,
+        "controller_seconds": 0.6069690001895651,
+        "policy_inference_seconds": 4.629343381733634,
+        "cross_track_rms_m": 5.047779406995304,
+        "cross_track_max_m": 14.35240017680735,
+        "altitude_error_rms_m": 9.57774023491981,
+        "airspeed_error_rms_mps": 0.23578343886678,
+        "airspeed_min_mps": 14.00262994114508,
+        "max_abs_bank_deg": 22.77701335633053,
+        "max_abs_alpha_deg": 8.169084575478289,
+        "wind_ne_mps": [
+          -5.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "path_index": 1,
+      "wind_index": 0,
+      "seed": 0,
+      "classical": {
+        "finished": true,
+        "termination": null,
+        "simulated_seconds": 66.02,
+        "wall_seconds": 34.99185833497904,
+        "real_time_factor": 1.886724602277101,
+        "controller_seconds": 0.6066697729402222,
+        "policy_inference_seconds": 0.0,
+        "cross_track_rms_m": 2.4562614005937666,
+        "cross_track_max_m": 8.403474695008185,
+        "altitude_error_rms_m": 0.3875054974904604,
+        "airspeed_error_rms_mps": 0.09239519838975101,
+        "airspeed_min_mps": 14.614580535401586,
+        "max_abs_bank_deg": 32.42421320966659,
+        "max_abs_alpha_deg": 4.763994549942306,
+        "wind_ne_mps": [
+          -5.0,
+          0.0
+        ]
+      },
+      "learned": {
+        "finished": true,
+        "termination": null,
+        "simulated_seconds": 67.68,
+        "wall_seconds": 40.898340495012235,
+        "real_time_factor": 1.6548348705799918,
+        "controller_seconds": 0.4982533087604679,
+        "policy_inference_seconds": 3.8098522656364366,
+        "cross_track_rms_m": 5.287104708787873,
+        "cross_track_max_m": 18.60207569153431,
+        "altitude_error_rms_m": 11.210251271962342,
+        "airspeed_error_rms_mps": 0.21089576262047746,
+        "airspeed_min_mps": 14.00262994114508,
+        "max_abs_bank_deg": 22.982521660678007,
+        "max_abs_alpha_deg": 8.169084575478289,
+        "wind_ne_mps": [
+          -5.0,
+          0.0
+        ]
+      }
+    }
+  ]
+}
