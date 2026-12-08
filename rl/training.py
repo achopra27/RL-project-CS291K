@@ -12,8 +12,6 @@ from torch import nn
 
 from .env import WindSchedule
 from .interface import ACTION_DIM
-from .policy import behavior_cloning_loss
-
 
 # ---------------------------------------------------------------------------
 # Configuration
@@ -207,7 +205,7 @@ def _format_corners(path):
     wps = path.waypoints
     # Sample the first, every ~quarter, and last waypoint
     n = len(wps)
-    indices = sorted(set([0, n // 4, n // 2, 3 * n // 4, n - 1]))
+    indices = sorted({0, n // 4, n // 2, 3 * n // 4, n - 1})
     parts = []
     for i in indices:
         n_m, e_m, d_m = wps[i]
@@ -335,8 +333,8 @@ def train_behavior_cloning(policy, observations, actions, epochs=10,
         epoch_losses = []
         for start in range(0, len(indices), batch_size):
             batch = indices[start:start + batch_size]
-            loss = behavior_cloning_loss(
-                policy, obs_tensor[batch], action_tensor[batch])
+            prediction = torch.tanh(policy.actor(obs_tensor[batch]))
+            loss = torch.mean(torch.sum((prediction - action_tensor[batch]) ** 2, dim=-1))
             optimizer.zero_grad()
             loss.backward()
             nn.utils.clip_grad_norm_(policy.actor.parameters(), 1.0)

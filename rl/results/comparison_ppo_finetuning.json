@@ -122,493 +122,493 @@
       "updates": [
         {
           "steps": 1024,
-          "mean_loss": -0.13067647168645635,
+          "mean_loss": -0.09005046388483606,
           "mean_return": null
         },
         {
           "steps": 2048,
-          "mean_loss": -0.03861369384685531,
+          "mean_loss": -0.06849865039112046,
           "mean_return": null
         },
         {
           "steps": 3072,
-          "mean_loss": -0.2074093756673392,
+          "mean_loss": 0.013354165450436994,
           "mean_return": null
         },
         {
           "steps": 4096,
-          "mean_loss": 0.012692537173279561,
+          "mean_loss": 0.006693060335237533,
           "mean_return": null
         },
         {
           "steps": 5120,
-          "mean_loss": 0.02779698491212912,
+          "mean_loss": 0.051768568984698504,
           "mean_return": null
         },
         {
           "steps": 6144,
-          "mean_loss": 0.04851608349417802,
+          "mean_loss": -0.024876016861526296,
           "mean_return": null
         },
         {
           "steps": 7168,
-          "mean_loss": 0.07831567106768489,
+          "mean_loss": 0.11699651821982116,
           "mean_return": null
         },
         {
           "steps": 8192,
-          "mean_loss": 0.03443123647593893,
+          "mean_loss": 1.7801675978116691,
           "mean_return": null
         },
         {
           "steps": 9216,
-          "mean_loss": 0.033493107883259654,
-          "mean_return": -3.191531819821025
-        },
-        {
-          "steps": 10240,
-          "mean_loss": 6.9264235207811e-05,
+          "mean_loss": 45.57012677192688,
           "mean_return": null
         },
         {
+          "steps": 10240,
+          "mean_loss": 2.642044445499778,
+          "mean_return": -34.24479125003293
+        },
+        {
           "steps": 11264,
-          "mean_loss": 0.08854124168283306,
+          "mean_loss": 0.009315889357822016,
           "mean_return": null
         },
         {
           "steps": 12288,
-          "mean_loss": 0.8057573377154768,
-          "mean_return": -54.466145415514845
+          "mean_loss": 0.25846051471307874,
+          "mean_return": null
         },
         {
           "steps": 13312,
-          "mean_loss": -0.21152259572409093,
+          "mean_loss": 5.047691090032458,
           "mean_return": null
         },
         {
           "steps": 14336,
-          "mean_loss": 0.28312032981193624,
-          "mean_return": null
+          "mean_loss": 27.70235066115856,
+          "mean_return": -305.75682745397586
         },
         {
           "steps": 15360,
-          "mean_loss": 0.3292289527016692,
+          "mean_loss": 0.09106190045713447,
           "mean_return": null
         },
         {
           "steps": 16384,
-          "mean_loss": 0.06919855598243885,
-          "mean_return": -32.31808266126816
+          "mean_loss": 1.7637480217963457,
+          "mean_return": null
         },
         {
           "steps": 17408,
-          "mean_loss": 1.0070316018536687,
-          "mean_return": -13.84888078696535
+          "mean_loss": 12.888684809207916,
+          "mean_return": null
         },
         {
           "steps": 18432,
-          "mean_loss": 0.13345036361715756,
+          "mean_loss": 31.151406347751617,
           "mean_return": null
         },
         {
           "steps": 19456,
-          "mean_loss": 0.026827493536984548,
+          "mean_loss": 62.67177331447601,
           "mean_return": null
         },
         {
           "steps": 20480,
-          "mean_loss": -0.08719998810556717,
+          "mean_loss": 100.22028827667236,
           "mean_return": null
         },
         {
           "steps": 21504,
-          "mean_loss": -0.08500548405572772,
-          "mean_return": null
+          "mean_loss": 74.8116614818573,
+          "mean_return": -334.97824855870516
         },
         {
           "steps": 22528,
-          "mean_loss": 0.4516632428858429,
-          "mean_return": -21.577298375311006
+          "mean_loss": 0.449299783911556,
+          "mean_return": null
         },
         {
           "steps": 23552,
-          "mean_loss": -0.17289016721770167,
+          "mean_loss": 17.17405766248703,
           "mean_return": null
         },
         {
           "steps": 24576,
-          "mean_loss": -0.23405382374767214,
+          "mean_loss": 123.09947609901428,
           "mean_return": null
         },
         {
           "steps": 25600,
-          "mean_loss": -0.016879177826922387,
+          "mean_loss": 482.54639625549316,
           "mean_return": null
         },
         {
           "steps": 26624,
-          "mean_loss": -0.20177477726247162,
+          "mean_loss": 1626.609992980957,
           "mean_return": null
         },
         {
           "steps": 27648,
-          "mean_loss": 0.07430800559814088,
+          "mean_loss": 4766.882919311523,
           "mean_return": null
         },
         {
           "steps": 28672,
-          "mean_loss": -0.004989913664758205,
+          "mean_loss": 11568.195739746094,
           "mean_return": null
         },
         {
           "steps": 29696,
-          "mean_loss": 0.4317051968537271,
-          "mean_return": -21.80252740764393
+          "mean_loss": 24360.5244140625,
+          "mean_return": null
         },
         {
           "steps": 30720,
-          "mean_loss": -0.08208172221202403,
+          "mean_loss": 45915.16845703125,
           "mean_return": null
         },
         {
           "steps": 31744,
-          "mean_loss": -0.19735349662369117,
-          "mean_return": null
+          "mean_loss": 16793.130859375,
+          "mean_return": -3441.8760195059617
         },
         {
           "steps": 32768,
-          "mean_loss": 0.40946339536458254,
-          "mean_return": -55.85262213113617
+          "mean_loss": 1.2855539750307798,
+          "mean_return": null
         },
         {
           "steps": 33792,
-          "mean_loss": 0.03925327394972555,
+          "mean_loss": -0.003266587620601058,
           "mean_return": null
         },
         {
           "steps": 34816,
-          "mean_loss": 0.13275951103423722,
-          "mean_return": -10.020229302690359
+          "mean_loss": 0.0054915573564358056,
+          "mean_return": null
         },
         {
           "steps": 35840,
-          "mean_loss": 0.07581510924501345,
+          "mean_loss": 1.6971263475716114,
           "mean_return": null
         },
         {
           "steps": 36864,
-          "mean_loss": -0.16683271410875022,
+          "mean_loss": 34.21513134241104,
           "mean_return": null
         },
         {
           "steps": 37888,
-          "mean_loss": 0.09370341821340844,
+          "mean_loss": 226.47470951080322,
           "mean_return": null
         },
         {
           "steps": 38912,
-          "mean_loss": -0.05567613578750752,
+          "mean_loss": 828.6508140563965,
           "mean_return": null
         },
         {
           "steps": 39936,
-          "mean_loss": -0.09556231915485114,
+          "mean_loss": 2152.8813247680664,
           "mean_return": null
         },
         {
           "steps": 40960,
-          "mean_loss": 0.13307015274767764,
-          "mean_return": -14.195380226517074
+          "mean_loss": 4651.617080688477,
+          "mean_return": null
         },
         {
           "steps": 41984,
-          "mean_loss": -0.012518834832007997,
+          "mean_loss": 9343.174285888672,
           "mean_return": null
         },
         {
           "steps": 43008,
-          "mean_loss": 0.06486138963373378,
+          "mean_loss": 17572.93243408203,
           "mean_return": null
         },
         {
           "steps": 44032,
-          "mean_loss": -0.21843091933988035,
-          "mean_return": null
+          "mean_loss": 19195.09881591797,
+          "mean_return": -5347.179447214822
         },
         {
           "steps": 45056,
-          "mean_loss": 0.19260094536002725,
+          "mean_loss": 0.7416510686744004,
           "mean_return": null
         },
         {
           "steps": 46080,
-          "mean_loss": -0.16074661986203864,
-          "mean_return": -14.068749990359787
+          "mean_loss": 0.20628545340150595,
+          "mean_return": null
         },
         {
           "steps": 47104,
-          "mean_loss": -0.12959524267353117,
+          "mean_loss": 4.469952508807182,
           "mean_return": null
         },
         {
           "steps": 48128,
-          "mean_loss": 0.10766051459359005,
-          "mean_return": -52.164797664142505
+          "mean_loss": 19.335327953100204,
+          "mean_return": null
         },
         {
           "steps": 49152,
-          "mean_loss": -0.17436660986277275,
+          "mean_loss": 43.17223680019379,
           "mean_return": null
         },
         {
           "steps": 50176,
-          "mean_loss": -0.03643337119137868,
+          "mean_loss": 69.75536787509918,
           "mean_return": null
         },
         {
           "steps": 51200,
-          "mean_loss": -0.1337056017946452,
-          "mean_return": -35.07233014153916
+          "mean_loss": 113.10413146018982,
+          "mean_return": null
         },
         {
           "steps": 52224,
-          "mean_loss": -0.014922420057700947,
+          "mean_loss": 133.51390957832336,
           "mean_return": null
         },
         {
           "steps": 53248,
-          "mean_loss": 0.30546342954039574,
-          "mean_return": -14.441904612157469
+          "mean_loss": 120.85236120223999,
+          "mean_return": -531.9190943805776
         },
         {
           "steps": 54272,
-          "mean_loss": 0.050384229674818926,
+          "mean_loss": 3.954576052725315,
           "mean_return": null
         },
         {
           "steps": 55296,
-          "mean_loss": -0.19729138424736448,
+          "mean_loss": 0.34048157517099753,
           "mean_return": null
         },
         {
           "steps": 56320,
-          "mean_loss": 0.9064771430566907,
-          "mean_return": -84.60103229746757
+          "mean_loss": 0.18356377549935132,
+          "mean_return": null
         },
         {
           "steps": 57344,
-          "mean_loss": 0.2122860821255017,
-          "mean_return": -10.137039211786819
+          "mean_loss": 2.536816995590925,
+          "mean_return": null
         },
         {
           "steps": 58368,
-          "mean_loss": -0.05789424880640581,
+          "mean_loss": 26.308242619037628,
           "mean_return": null
         },
         {
           "steps": 59392,
-          "mean_loss": 0.599771804176271,
-          "mean_return": -15.799321442098952
+          "mean_loss": 105.93286752700806,
+          "mean_return": null
         },
         {
           "steps": 60416,
-          "mean_loss": 0.060321077704429626,
-          "mean_return": -10.084976960934863
+          "mean_loss": 285.8021173477173,
+          "mean_return": null
         },
         {
           "steps": 61440,
-          "mean_loss": 0.05983328929869458,
+          "mean_loss": 674.3964691162109,
           "mean_return": null
         },
         {
           "steps": 62464,
-          "mean_loss": 0.2173563913675025,
-          "mean_return": -10.611235772193155
+          "mean_loss": 1466.7424354553223,
+          "mean_return": null
         },
         {
           "steps": 63488,
-          "mean_loss": 0.08336466480977833,
+          "mean_loss": 2854.8607635498047,
           "mean_return": null
         },
         {
           "steps": 64512,
-          "mean_loss": -0.2920392705127597,
-          "mean_return": null
+          "mean_loss": 1993.3486099243164,
+          "mean_return": -1497.914616578233
         },
         {
           "steps": 65536,
-          "mean_loss": 0.2055593451950699,
-          "mean_return": -37.38046934036366
+          "mean_loss": 1.3493095366284251,
+          "mean_return": null
         },
         {
           "steps": 66560,
-          "mean_loss": 0.09698595720692538,
+          "mean_loss": 0.5773325395712163,
           "mean_return": null
         },
         {
           "steps": 67584,
-          "mean_loss": -0.1952282366110012,
+          "mean_loss": 0.664674072060734,
           "mean_return": null
         },
         {
           "steps": 68608,
-          "mean_loss": 0.2758958889753558,
+          "mean_loss": 0.795433682971634,
           "mean_return": null
         },
         {
           "steps": 69632,
-          "mean_loss": 0.7735161138698459,
-          "mean_return": -39.7919602799366
+          "mean_loss": 5.2250771671533585,
+          "mean_return": null
         },
         {
           "steps": 70656,
-          "mean_loss": -0.0697328767273575,
+          "mean_loss": 126.18582534790039,
           "mean_return": null
         },
         {
           "steps": 71680,
-          "mean_loss": 0.04805110560846515,
+          "mean_loss": 557.550838470459,
           "mean_return": null
         },
         {
           "steps": 72704,
-          "mean_loss": -0.008769608830334619,
+          "mean_loss": 1768.5510749816895,
           "mean_return": null
         },
         {
           "steps": 73728,
-          "mean_loss": 0.834286724217236,
-          "mean_return": -19.53011877063085
+          "mean_loss": 4512.4228515625,
+          "mean_return": null
         },
         {
           "steps": 74752,
-          "mean_loss": 0.3561674510128796,
-          "mean_return": -10.031408184580084
+          "mean_loss": 9521.795623779297,
+          "mean_return": null
         },
         {
           "steps": 75776,
-          "mean_loss": -0.06361033319262788,
+          "mean_loss": 18503.898193359375,
           "mean_return": null
         },
         {
           "steps": 76800,
-          "mean_loss": -0.0033547132916282862,
+          "mean_loss": 32271.539794921875,
           "mean_return": null
         },
         {
           "steps": 77824,
-          "mean_loss": 0.01722843269817531,
+          "mean_loss": 50419.341796875,
           "mean_return": null
         },
         {
           "steps": 78848,
-          "mean_loss": 0.8201618362218142,
-          "mean_return": -18.427451931933888
+          "mean_loss": 53908.06188964844,
+          "mean_return": -9499.836019141576
         },
         {
           "steps": 79872,
-          "mean_loss": 0.44029571767896414,
+          "mean_loss": 3.4808437898755074,
           "mean_return": null
         },
         {
           "steps": 80896,
-          "mean_loss": 0.3612928830552846,
-          "mean_return": -12.253925703183864
+          "mean_loss": 0.3241270666476339,
+          "mean_return": null
         },
         {
           "steps": 81920,
-          "mean_loss": 0.005198451632168144,
+          "mean_loss": 0.4217222169972956,
           "mean_return": null
         },
         {
           "steps": 82944,
-          "mean_loss": -0.13796031073434278,
+          "mean_loss": 13.265207320451736,
           "mean_return": null
         },
         {
           "steps": 83968,
-          "mean_loss": 0.5290745771490037,
-          "mean_return": -18.980619538797338
-        },
-        {
-          "steps": 84992,
-          "mean_loss": -0.07500299176899716,
+          "mean_loss": 129.06843042373657,
           "mean_return": null
         },
         {
+          "steps": 84992,
+          "mean_loss": 395.1440906524658,
+          "mean_return": -871.6408218739415
+        },
+        {
           "steps": 86016,
-          "mean_loss": 0.11941887583816424,
-          "mean_return": -14.169721336470687
+          "mean_loss": 0.644613752461737,
+          "mean_return": null
         },
         {
           "steps": 87040,
-          "mean_loss": 0.07114728438318707,
+          "mean_loss": 0.7464965467806906,
           "mean_return": null
         },
         {
           "steps": 88064,
-          "mean_loss": 0.21234584230114706,
+          "mean_loss": 0.2840492254763376,
           "mean_return": null
         },
         {
           "steps": 89088,
-          "mean_loss": 0.6829217588528991,
-          "mean_return": -49.80011250976083
+          "mean_loss": 0.37760938284918666,
+          "mean_return": null
         },
         {
           "steps": 90112,
-          "mean_loss": 0.041859281045617536,
-          "mean_return": -21.018673510469384
+          "mean_loss": 5.643946424126625,
+          "mean_return": null
         },
         {
           "steps": 91136,
-          "mean_loss": -0.11179737921338528,
+          "mean_loss": 44.7278014421463,
           "mean_return": null
         },
         {
           "steps": 92160,
-          "mean_loss": -0.20421293063554913,
+          "mean_loss": 136.11978006362915,
           "mean_return": null
         },
         {
           "steps": 93184,
-          "mean_loss": -0.0018782090919557959,
+          "mean_loss": 287.96781730651855,
           "mean_return": null
         },
         {
           "steps": 94208,
-          "mean_loss": 0.008616748003987595,
+          "mean_loss": 489.8914375305176,
           "mean_return": null
         },
         {
           "steps": 95232,
-          "mean_loss": 0.3527002733608242,
-          "mean_return": null
+          "mean_loss": 581.8074321746826,
+          "mean_return": -1056.9531670781619
         },
         {
           "steps": 96256,
-          "mean_loss": 0.9165905267000198,
-          "mean_return": -28.318095897829743
+          "mean_loss": 0.36924405745230615,
+          "mean_return": null
         },
         {
           "steps": 97280,
-          "mean_loss": 0.48326809518039227,
-          "mean_return": -32.95080704699102
+          "mean_loss": 0.27658564294688404,
+          "mean_return": null
         },
         {
           "steps": 98304,
-          "mean_loss": 0.2014977831277065,
-          "mean_return": -10.091687100946432
+          "mean_loss": 0.39564136043190956,
+          "mean_return": null
         },
         {
           "steps": 99328,
-          "mean_loss": 0.39144205348566175,
-          "mean_return": -10.02519016651612
+          "mean_loss": 14.297609061002731,
+          "mean_return": null
         },
         {
           "steps": 100000,
-          "mean_loss": 0.2739717453951016,
-          "mean_return": -10.059817834418261
+          "mean_loss": 70.38244009017944,
+          "mean_return": null
         }
       ]
     }
@@ -617,8 +617,7 @@
     0.0,
     0.0
   ],
-  "offline_planning_seconds": 0.0008940669940784574,
-  "use_wind_schedule": false,
+  "offline_planning_seconds": 0.01691788202151656,
   "results": [
     {
       "path_index": 0,
@@ -628,49 +627,43 @@
         "finished": true,
         "termination": null,
         "simulated_seconds": 58.58,
-        "planned_seconds": 58.4357644663706,
-        "wall_seconds": 11.095501528005116,
-        "real_time_factor": 5.27961713602073,
-        "controller_seconds": 0.1792303619440645,
+        "wall_seconds": 11.188546133926138,
+        "real_time_factor": 5.235711530238278,
+        "controller_seconds": 0.17892378638498485,
         "policy_inference_seconds": 0.0,
         "cross_track_rms_m": 2.4004785297967106,
         "cross_track_max_m": 7.057701008892252,
-        "cross_track_time_above_5m_s": 6.0,
-        "cross_track_time_above_10m_s": 0.0,
         "altitude_error_rms_m": 0.7422546636773419,
         "airspeed_error_rms_mps": 0.16324825183757835,
         "airspeed_min_mps": 14.335865601499439,
-        "airspeed_max_mps": 15.342924260180762,
-        "ground_speed_mean_mps": 14.994652599772408,
-        "ground_speed_std_mps": 0.16936926187176327,
         "max_abs_bank_deg": 42.54688281947139,
         "max_abs_alpha_deg": 5.570213065684547,
-        "mission_efficiency": 0.9975378024303619
+        "wind_ne_mps": [
+          0.0,
+          0.0
+        ]
       },
       "learned": {
         "finished": false,
         "termination": {
-          "termination": "omega_q"
+          "termination": "ground"
         },
-        "simulated_seconds": 3.74,
-        "planned_seconds": 58.4357644663706,
-        "wall_seconds": 0.5167432030430064,
-        "real_time_factor": 7.237637530548681,
-        "controller_seconds": 0.00833890587091446,
-        "policy_inference_seconds": 0.04936771735083312,
-        "cross_track_rms_m": 2.723399377951821,
-        "cross_track_max_m": 7.177201534514174,
-        "cross_track_time_above_5m_s": 0.15,
-        "cross_track_time_above_10m_s": 0.0,
-        "altitude_error_rms_m": 3.135972890135934,
-        "airspeed_error_rms_mps": 2.384087016203043,
-        "airspeed_min_mps": 8.953834741769567,
-        "airspeed_max_mps": 21.302196897791237,
-        "ground_speed_mean_mps": 13.522235909164763,
-        "ground_speed_std_mps": 2.316660381029412,
-        "max_abs_bank_deg": 75.9642062732985,
-        "max_abs_alpha_deg": 125.83544746628708,
-        "mission_efficiency": 0.0
+        "simulated_seconds": 61.13,
+        "wall_seconds": 12.481456551002339,
+        "real_time_factor": 4.897665568934812,
+        "controller_seconds": 0.12339082662947476,
+        "policy_inference_seconds": 0.8377486903918907,
+        "cross_track_rms_m": 305.38883909289194,
+        "cross_track_max_m": 584.5477208272665,
+        "altitude_error_rms_m": 51.81417948265538,
+        "airspeed_error_rms_mps": 3.408397350408438,
+        "airspeed_min_mps": 13.179197995311542,
+        "max_abs_bank_deg": 49.386029592585516,
+        "max_abs_alpha_deg": 8.227001771523724,
+        "wind_ne_mps": [
+          0.0,
+          0.0
+        ]
       }
     },
     {
@@ -681,49 +674,43 @@
         "finished": true,
         "termination": null,
         "simulated_seconds": 79.48,
-        "planned_seconds": 58.4357644663706,
-        "wall_seconds": 14.993477902025916,
-        "real_time_factor": 5.3009715637264305,
-        "controller_seconds": 0.2437638674164191,
+        "wall_seconds": 15.011727218981832,
+        "real_time_factor": 5.294527327908022,
+        "controller_seconds": 0.242688805796206,
         "policy_inference_seconds": 0.0,
         "cross_track_rms_m": 2.306988948483551,
         "cross_track_max_m": 8.363077742500707,
-        "cross_track_time_above_5m_s": 6.15,
-        "cross_track_time_above_10m_s": 0.0,
         "altitude_error_rms_m": 0.3492956303649619,
         "airspeed_error_rms_mps": 0.08327729555106249,
         "airspeed_min_mps": 14.587015701944914,
-        "airspeed_max_mps": 15.223762019719146,
-        "ground_speed_mean_mps": 11.02131129423215,
-        "ground_speed_std_mps": 1.734100718031668,
         "max_abs_bank_deg": 32.45292991429898,
         "max_abs_alpha_deg": 4.574022837882711,
-        "mission_efficiency": 0.735226024992081
+        "wind_ne_mps": [
+          -5.0,
+          0.0
+        ]
       },
       "learned": {
         "finished": false,
         "termination": {
-          "termination": "omega_r"
+          "termination": "ground"
         },
-        "simulated_seconds": 3.91,
-        "planned_seconds": 58.4357644663706,
-        "wall_seconds": 0.5339280269108713,
-        "real_time_factor": 7.323084391396254,
-        "controller_seconds": 0.008752390742301941,
-        "policy_inference_seconds": 0.052061703405342996,
-        "cross_track_rms_m": 2.4844380819636567,
-        "cross_track_max_m": 7.357293467229726,
-        "cross_track_time_above_5m_s": 0.17,
-        "cross_track_time_above_10m_s": 0.0,
-        "altitude_error_rms_m": 2.925382157364462,
-        "airspeed_error_rms_mps": 2.719885133679785,
-        "airspeed_min_mps": 8.39132774414667,
-        "airspeed_max_mps": 22.04621692594317,
-        "ground_speed_mean_mps": 8.686037750533998,
-        "ground_speed_std_mps": 2.9421145460345475,
-        "max_abs_bank_deg": 99.61371466525127,
-        "max_abs_alpha_deg": 131.97056132659404,
-        "mission_efficiency": 0.0
+        "simulated_seconds": 57.45,
+        "wall_seconds": 11.097370847011916,
+        "real_time_factor": 5.176901879914108,
+        "controller_seconds": 0.114813357940875,
+        "policy_inference_seconds": 0.7795977419009432,
+        "cross_track_rms_m": 288.5342553277259,
+        "cross_track_max_m": 524.5185304815091,
+        "altitude_error_rms_m": 54.25806082964346,
+        "airspeed_error_rms_mps": 3.457293290890544,
+        "airspeed_min_mps": 12.746949987759274,
+        "max_abs_bank_deg": 48.753664363702114,
+        "max_abs_alpha_deg": 8.426715338344357,
+        "wind_ne_mps": [
+          -5.0,
+          0.0
+        ]
       }
     },
     {
@@ -734,49 +721,41 @@
         "finished": true,
         "termination": null,
         "simulated_seconds": 57.410000000000004,
-        "planned_seconds": 58.4357644663706,
-        "wall_seconds": 10.944929531076923,
-        "real_time_factor": 5.245351268547744,
-        "controller_seconds": 0.17586651630699635,
+        "wall_seconds": 11.07875193504151,
+        "real_time_factor": 5.181991648212214,
+        "controller_seconds": 0.17725041962694377,
         "policy_inference_seconds": 0.0,
         "cross_track_rms_m": 4.2551069931089,
         "cross_track_max_m": 12.548492937877086,
-        "cross_track_time_above_5m_s": 11.75,
-        "cross_track_time_above_10m_s": 2.12,
         "altitude_error_rms_m": 0.9316123295880395,
         "airspeed_error_rms_mps": 0.1860134784850811,
         "airspeed_min_mps": 14.38060445945188,
-        "airspeed_max_mps": 15.389227417043397,
-        "ground_speed_mean_mps": 15.66519481421882,
-        "ground_speed_std_mps": 2.590683232887667,
         "max_abs_bank_deg": 44.681398257306654,
         "max_abs_alpha_deg": 7.515109169558994,
-        "mission_efficiency": 1.0178673483081448
+        "wind_ne_mps": [
+          0.0,
+          5.0
+        ]
       },
       "learned": {
         "finished": false,
-        "termination": {
-          "termination": "omega_r"
-        },
-        "simulated_seconds": 2.7,
-        "planned_seconds": 58.4357644663706,
-        "wall_seconds": 0.3814376029185951,
-        "real_time_factor": 7.07848408059607,
-        "controller_seconds": 0.005932172294706106,
-        "policy_inference_seconds": 0.03484082210343331,
-        "cross_track_rms_m": 9.559488869481195,
-        "cross_track_max_m": 13.963201938687092,
-        "cross_track_time_above_5m_s": 1.78,
-        "cross_track_time_above_10m_s": 1.23,
-        "altitude_error_rms_m": 5.067938475745374,
-        "airspeed_error_rms_mps": 0.9226060128799973,
-        "airspeed_min_mps": 14.88058471969857,
-        "airspeed_max_mps": 17.09929247779016,
-        "ground_speed_mean_mps": 15.997118726569449,
-        "ground_speed_std_mps": 1.0933421619548362,
-        "max_abs_bank_deg": 47.97444016883139,
-        "max_abs_alpha_deg": 33.43006968350359,
-        "mission_efficiency": 0.0
+        "termination": null,
+        "simulated_seconds": 126.87,
+        "wall_seconds": 19.65992293204181,
+        "real_time_factor": 6.453229773003171,
+        "controller_seconds": 0.2512931724777445,
+        "policy_inference_seconds": 1.7077547825174406,
+        "cross_track_rms_m": 584.3994112523502,
+        "cross_track_max_m": 1100.052928958912,
+        "altitude_error_rms_m": 44.68884341157254,
+        "airspeed_error_rms_mps": 2.744791104074121,
+        "airspeed_min_mps": 9.297947635206262,
+        "max_abs_bank_deg": 49.17471707211452,
+        "max_abs_alpha_deg": 10.332462245571845,
+        "wind_ne_mps": [
+          0.0,
+          5.0
+        ]
       }
     },
     {
@@ -787,49 +766,43 @@
         "finished": true,
         "termination": null,
         "simulated_seconds": 48.68,
-        "planned_seconds": 48.43576446637061,
-        "wall_seconds": 9.212368064094335,
-        "real_time_factor": 5.284200507547319,
-        "controller_seconds": 0.14912601991090924,
+        "wall_seconds": 9.36056241299957,
+        "real_time_factor": 5.20054221660818,
+        "controller_seconds": 0.15054955810774118,
         "policy_inference_seconds": 0.0,
         "cross_track_rms_m": 2.4263005180818884,
         "cross_track_max_m": 6.947016287008239,
-        "cross_track_time_above_5m_s": 5.24,
-        "cross_track_time_above_10m_s": 0.0,
         "altitude_error_rms_m": 0.8256669804198175,
         "airspeed_error_rms_mps": 0.1838797155263897,
         "airspeed_min_mps": 14.339836376548874,
-        "airspeed_max_mps": 15.370259961676034,
-        "ground_speed_mean_mps": 14.993277238832404,
-        "ground_speed_std_mps": 0.19088508743652297,
         "max_abs_bank_deg": 42.70893168908428,
         "max_abs_alpha_deg": 5.511157768868731,
-        "mission_efficiency": 0.994982836203176
+        "wind_ne_mps": [
+          0.0,
+          0.0
+        ]
       },
       "learned": {
         "finished": false,
         "termination": {
-          "termination": "omega_q"
+          "termination": "ground"
         },
-        "simulated_seconds": 3.74,
-        "planned_seconds": 48.43576446637061,
-        "wall_seconds": 0.5110250880243257,
-        "real_time_factor": 7.318623072810801,
-        "controller_seconds": 0.008114624302834272,
-        "policy_inference_seconds": 0.048185470630414784,
-        "cross_track_rms_m": 2.7233993781632186,
-        "cross_track_max_m": 7.177201513465694,
-        "cross_track_time_above_5m_s": 0.15,
-        "cross_track_time_above_10m_s": 0.0,
-        "altitude_error_rms_m": 3.1359728889068754,
-        "airspeed_error_rms_mps": 2.384086881489709,
-        "airspeed_min_mps": 8.953834741769567,
-        "airspeed_max_mps": 21.30218941903203,
-        "ground_speed_mean_mps": 13.522235901271072,
-        "ground_speed_std_mps": 2.3166603690650045,
-        "max_abs_bank_deg": 75.9642062732985,
-        "max_abs_alpha_deg": 125.83544746628708,
-        "mission_efficiency": 0.0
+        "simulated_seconds": 61.230000000000004,
+        "wall_seconds": 12.41723267105408,
+        "real_time_factor": 4.931050389571405,
+        "controller_seconds": 0.12378600530792028,
+        "policy_inference_seconds": 0.8368366957874969,
+        "cross_track_rms_m": 299.08129801663716,
+        "cross_track_max_m": 572.7044588658944,
+        "altitude_error_rms_m": 51.88542284853332,
+        "airspeed_error_rms_mps": 3.407547253328574,
+        "airspeed_min_mps": 12.738710555592572,
+        "max_abs_bank_deg": 49.40175477736921,
+        "max_abs_alpha_deg": 8.771135725293147,
+        "wind_ne_mps": [
+          0.0,
+          0.0
+        ]
       }
     },
     {
@@ -840,49 +813,43 @@
         "finished": true,
         "termination": null,
         "simulated_seconds": 66.02,
-        "planned_seconds": 48.43576446637061,
-        "wall_seconds": 12.379615081939846,
-        "real_time_factor": 5.332960642396231,
-        "controller_seconds": 0.2015404935227707,
+        "wall_seconds": 12.56767282797955,
+        "real_time_factor": 5.253160302917731,
+        "controller_seconds": 0.20436487987171859,
         "policy_inference_seconds": 0.0,
         "cross_track_rms_m": 2.4562614005937666,
         "cross_track_max_m": 8.403474695008185,
-        "cross_track_time_above_5m_s": 4.14,
-        "cross_track_time_above_10m_s": 0.0,
         "altitude_error_rms_m": 0.3875054974904604,
         "airspeed_error_rms_mps": 0.09239519838975101,
         "airspeed_min_mps": 14.614580535401586,
-        "airspeed_max_mps": 15.276808512893302,
-        "ground_speed_mean_mps": 11.01144647729105,
-        "ground_speed_std_mps": 1.7281396188184082,
         "max_abs_bank_deg": 32.42421320966659,
         "max_abs_alpha_deg": 4.763994549942306,
-        "mission_efficiency": 0.733652900126789
+        "wind_ne_mps": [
+          -5.0,
+          0.0
+        ]
       },
       "learned": {
         "finished": false,
         "termination": {
           "termination": "omega_r"
         },
-        "simulated_seconds": 3.91,
-        "planned_seconds": 48.43576446637061,
-        "wall_seconds": 0.5290012150071561,
-        "real_time_factor": 7.3912873715178655,
-        "controller_seconds": 0.008448034059256315,
-        "policy_inference_seconds": 0.05047351971734315,
-        "cross_track_rms_m": 2.48443808306342,
-        "cross_track_max_m": 7.357293521463747,
-        "cross_track_time_above_5m_s": 0.17,
-        "cross_track_time_above_10m_s": 0.0,
-        "altitude_error_rms_m": 2.9253821567195617,
-        "airspeed_error_rms_mps": 2.719885166542383,
-        "airspeed_min_mps": 8.39132774414667,
-        "airspeed_max_mps": 22.046218419987706,
-        "ground_speed_mean_mps": 8.686037766573994,
-        "ground_speed_std_mps": 2.9421145966351108,
-        "max_abs_bank_deg": 99.61371466525127,
-        "max_abs_alpha_deg": 131.97056132659404,
-        "mission_efficiency": 0.0
+        "simulated_seconds": 55.79,
+        "wall_seconds": 10.688057027989998,
+        "real_time_factor": 5.2198449029507,
+        "controller_seconds": 0.11193871486466378,
+        "policy_inference_seconds": 0.7558947912184522,
+        "cross_track_rms_m": 256.8617690025164,
+        "cross_track_max_m": 461.3038273512398,
+        "altitude_error_rms_m": 48.05537818389646,
+        "airspeed_error_rms_mps": 3.250562025817025,
+        "airspeed_min_mps": 10.42598299898786,
+        "max_abs_bank_deg": 48.753664363702114,
+        "max_abs_alpha_deg": 8.835821345905792,
+        "wind_ne_mps": [
+          -5.0,
+          0.0
+        ]
       }
     },
     {
@@ -893,49 +860,1153 @@
         "finished": true,
         "termination": null,
         "simulated_seconds": 58.71,
-        "planned_seconds": 48.43576446637061,
-        "wall_seconds": 11.120619765948504,
-        "real_time_factor": 5.279382016078893,
-        "controller_seconds": 0.17963786597829312,
+        "wall_seconds": 11.307322943001054,
+        "real_time_factor": 5.1922104193848995,
+        "controller_seconds": 0.18251578696072102,
         "policy_inference_seconds": 0.0,
         "cross_track_rms_m": 3.1274593619794135,
         "cross_track_max_m": 8.099014319428335,
-        "cross_track_time_above_5m_s": 9.07,
-        "cross_track_time_above_10m_s": 0.0,
         "altitude_error_rms_m": 0.4328607191346785,
         "airspeed_error_rms_mps": 0.10255846638475939,
         "airspeed_min_mps": 14.61733398791805,
-        "airspeed_max_mps": 15.22808286279303,
-        "ground_speed_mean_mps": 12.392016257277707,
-        "ground_speed_std_mps": 2.009918755643579,
         "max_abs_bank_deg": 32.90129375602051,
         "max_abs_alpha_deg": 4.7566730419849526,
-        "mission_efficiency": 0.8250002464038597
+        "wind_ne_mps": [
+          0.0,
+          5.0
+        ]
+      },
+      "learned": {
+        "finished": false,
+        "termination": null,
+        "simulated_seconds": 106.87,
+        "wall_seconds": 17.06016723602079,
+        "real_time_factor": 6.264299670776673,
+        "controller_seconds": 0.2100753216072917,
+        "policy_inference_seconds": 1.4331503174034879,
+        "cross_track_rms_m": 493.95039477502115,
+        "cross_track_max_m": 934.1421008427553,
+        "altitude_error_rms_m": 33.44659085867713,
+        "airspeed_error_rms_mps": 2.678064316293801,
+        "airspeed_min_mps": 9.758798310479406,
+        "max_abs_bank_deg": 49.17471707211452,
+        "max_abs_alpha_deg": 11.6189638327487,
+        "wind_ne_mps": [
+          0.0,
+          5.0
+        ]
+      }
+    },
+    {
+      "path_index": 2,
+      "wind_index": 0,
+      "seed": 0,
+      "classical": {
+        "finished": true,
+        "termination": null,
+        "simulated_seconds": 55.36,
+        "wall_seconds": 10.724063945002854,
+        "real_time_factor": 5.162222109445401,
+        "controller_seconds": 0.1711856999900192,
+        "policy_inference_seconds": 0.0,
+        "cross_track_rms_m": 4.892098633431808,
+        "cross_track_max_m": 13.76148653135154,
+        "altitude_error_rms_m": 2.8850095859024303,
+        "airspeed_error_rms_mps": 0.5077799292897511,
+        "airspeed_min_mps": 13.886932987341357,
+        "max_abs_bank_deg": 43.95127823929481,
+        "max_abs_alpha_deg": 7.153706741239033,
+        "wind_ne_mps": [
+          0.0,
+          0.0
+        ]
       },
       "learned": {
         "finished": false,
         "termination": {
-          "termination": "omega_r"
+          "termination": "ground"
         },
-        "simulated_seconds": 2.7,
-        "planned_seconds": 48.43576446637061,
-        "wall_seconds": 0.3791204170556739,
-        "real_time_factor": 7.121747810283466,
-        "controller_seconds": 0.00582128600217402,
-        "policy_inference_seconds": 0.034759763395413756,
-        "cross_track_rms_m": 9.559444232293474,
-        "cross_track_max_m": 13.963252258952647,
-        "cross_track_time_above_5m_s": 1.78,
-        "cross_track_time_above_10m_s": 1.23,
-        "altitude_error_rms_m": 5.068080454000904,
-        "airspeed_error_rms_mps": 0.923022042533815,
-        "airspeed_min_mps": 14.88058471969857,
-        "airspeed_max_mps": 17.101653414414077,
-        "ground_speed_mean_mps": 15.997233823986331,
-        "ground_speed_std_mps": 1.093126102690904,
-        "max_abs_bank_deg": 47.978333005835374,
-        "max_abs_alpha_deg": 33.43901269780787,
-        "mission_efficiency": 0.0
+        "simulated_seconds": 98.43,
+        "wall_seconds": 18.197870741947554,
+        "real_time_factor": 5.408874554379098,
+        "controller_seconds": 0.1969441317487508,
+        "policy_inference_seconds": 1.3403119159629568,
+        "cross_track_rms_m": 616.8783918691829,
+        "cross_track_max_m": 1171.9979126832593,
+        "altitude_error_rms_m": 136.30181261063512,
+        "airspeed_error_rms_mps": 2.73253933961813,
+        "airspeed_min_mps": 12.670352517239888,
+        "max_abs_bank_deg": 48.86516245490262,
+        "max_abs_alpha_deg": 8.311068368664406,
+        "wind_ne_mps": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "path_index": 2,
+      "wind_index": 1,
+      "seed": 0,
+      "classical": {
+        "finished": true,
+        "termination": null,
+        "simulated_seconds": 68.68,
+        "wall_seconds": 13.21087031706702,
+        "real_time_factor": 5.1987490870509,
+        "controller_seconds": 0.2101956820115447,
+        "policy_inference_seconds": 0.0,
+        "cross_track_rms_m": 12.847947351567651,
+        "cross_track_max_m": 35.24995630146066,
+        "altitude_error_rms_m": 2.517335352222169,
+        "airspeed_error_rms_mps": 0.4063191661476298,
+        "airspeed_min_mps": 13.821881813836075,
+        "max_abs_bank_deg": 44.29253790983128,
+        "max_abs_alpha_deg": 7.653622595740263,
+        "wind_ne_mps": [
+          -5.0,
+          0.0
+        ]
+      },
+      "learned": {
+        "finished": false,
+        "termination": null,
+        "simulated_seconds": 116.54,
+        "wall_seconds": 18.528088405029848,
+        "real_time_factor": 6.289909539095394,
+        "controller_seconds": 0.22802210657391697,
+        "policy_inference_seconds": 1.5528548709116876,
+        "cross_track_rms_m": 27.179135838094926,
+        "cross_track_max_m": 37.888017757786656,
+        "altitude_error_rms_m": 165.88135603200175,
+        "airspeed_error_rms_mps": 2.5976757934417978,
+        "airspeed_min_mps": 9.706930535652482,
+        "max_abs_bank_deg": 50.54389992979471,
+        "max_abs_alpha_deg": 9.857984818468884,
+        "wind_ne_mps": [
+          -5.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "path_index": 2,
+      "wind_index": 2,
+      "seed": 0,
+      "classical": {
+        "finished": true,
+        "termination": null,
+        "simulated_seconds": 60.81,
+        "wall_seconds": 11.721201517037116,
+        "real_time_factor": 5.188034683271238,
+        "controller_seconds": 0.18816480063833296,
+        "policy_inference_seconds": 0.0,
+        "cross_track_rms_m": 14.217045130284825,
+        "cross_track_max_m": 43.75810372490699,
+        "altitude_error_rms_m": 2.40846869144707,
+        "airspeed_error_rms_mps": 0.4048685932788837,
+        "airspeed_min_mps": 14.091023093333643,
+        "max_abs_bank_deg": 44.825143035391584,
+        "max_abs_alpha_deg": 7.86016594282259,
+        "wind_ne_mps": [
+          0.0,
+          5.0
+        ]
+      },
+      "learned": {
+        "finished": false,
+        "termination": null,
+        "simulated_seconds": 116.54,
+        "wall_seconds": 19.523779258015566,
+        "real_time_factor": 5.969131204561947,
+        "controller_seconds": 0.2298542307689786,
+        "policy_inference_seconds": 1.551510873134248,
+        "cross_track_rms_m": 713.3399501345741,
+        "cross_track_max_m": 1338.8027102302099,
+        "altitude_error_rms_m": 34.02107797627097,
+        "airspeed_error_rms_mps": 2.608798225192345,
+        "airspeed_min_mps": 11.312797918450404,
+        "max_abs_bank_deg": 50.00488557892448,
+        "max_abs_alpha_deg": 10.032120343698164,
+        "wind_ne_mps": [
+          0.0,
+          5.0
+        ]
+      }
+    },
+    {
+      "path_index": 3,
+      "wind_index": 0,
+      "seed": 0,
+      "classical": {
+        "finished": true,
+        "termination": null,
+        "simulated_seconds": 59.910000000000004,
+        "wall_seconds": 11.506739377044141,
+        "real_time_factor": 5.20651402946694,
+        "controller_seconds": 0.18267494754400104,
+        "policy_inference_seconds": 0.0,
+        "cross_track_rms_m": 5.363022694629814,
+        "cross_track_max_m": 12.966010874963164,
+        "altitude_error_rms_m": 2.8254668269001604,
+        "airspeed_error_rms_mps": 0.4858428319096617,
+        "airspeed_min_mps": 13.83477827136258,
+        "max_abs_bank_deg": 43.62920929494923,
+        "max_abs_alpha_deg": 6.904062023884325,
+        "wind_ne_mps": [
+          0.0,
+          0.0
+        ]
+      },
+      "learned": {
+        "finished": false,
+        "termination": {
+          "termination": "ground"
+        },
+        "simulated_seconds": 87.36,
+        "wall_seconds": 16.514143069041893,
+        "real_time_factor": 5.290011091388007,
+        "controller_seconds": 0.17175364075228572,
+        "policy_inference_seconds": 1.1594277101103216,
+        "cross_track_rms_m": 392.7750541604785,
+        "cross_track_max_m": 773.7534233928088,
+        "altitude_error_rms_m": 96.27648612613055,
+        "airspeed_error_rms_mps": 2.8533396852671924,
+        "airspeed_min_mps": 13.006175784551496,
+        "max_abs_bank_deg": 46.990388322221385,
+        "max_abs_alpha_deg": 8.466920576709951,
+        "wind_ne_mps": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "path_index": 3,
+      "wind_index": 1,
+      "seed": 0,
+      "classical": {
+        "finished": true,
+        "termination": null,
+        "simulated_seconds": 59.99,
+        "wall_seconds": 11.561312285019085,
+        "real_time_factor": 5.188857330472237,
+        "controller_seconds": 0.18383579782675952,
+        "policy_inference_seconds": 0.0,
+        "cross_track_rms_m": 11.300624047084852,
+        "cross_track_max_m": 32.863222280871945,
+        "altitude_error_rms_m": 2.3207688356752083,
+        "airspeed_error_rms_mps": 0.36852830191429087,
+        "airspeed_min_mps": 14.014230579678248,
+        "max_abs_bank_deg": 45.00567874763344,
+        "max_abs_alpha_deg": 7.945228303915366,
+        "wind_ne_mps": [
+          -5.0,
+          0.0
+        ]
+      },
+      "learned": {
+        "finished": false,
+        "termination": {
+          "termination": "ground"
+        },
+        "simulated_seconds": 64.27,
+        "wall_seconds": 13.034459721064195,
+        "real_time_factor": 4.930775910576268,
+        "controller_seconds": 0.12701115850359201,
+        "policy_inference_seconds": 0.8584532643435523,
+        "cross_track_rms_m": 616.7267803617059,
+        "cross_track_max_m": 1125.258943125295,
+        "altitude_error_rms_m": 55.9234939893386,
+        "airspeed_error_rms_mps": 3.9383144066304605,
+        "airspeed_min_mps": 13.080641259009354,
+        "max_abs_bank_deg": 46.56260955689614,
+        "max_abs_alpha_deg": 8.608750577830628,
+        "wind_ne_mps": [
+          -5.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "path_index": 3,
+      "wind_index": 2,
+      "seed": 0,
+      "classical": {
+        "finished": true,
+        "termination": null,
+        "simulated_seconds": 67.76,
+        "wall_seconds": 13.016745615983382,
+        "real_time_factor": 5.205602229546291,
+        "controller_seconds": 0.20801421883516014,
+        "policy_inference_seconds": 0.0,
+        "cross_track_rms_m": 8.155965973076395,
+        "cross_track_max_m": 18.337651941054837,
+        "altitude_error_rms_m": 2.865477491059104,
+        "airspeed_error_rms_mps": 0.4075819041990266,
+        "airspeed_min_mps": 13.815282968769617,
+        "max_abs_bank_deg": 43.96342961385824,
+        "max_abs_alpha_deg": 7.54344796791395,
+        "wind_ne_mps": [
+          0.0,
+          5.0
+        ]
+      },
+      "learned": {
+        "finished": false,
+        "termination": {
+          "termination": "ground"
+        },
+        "simulated_seconds": 61.54,
+        "wall_seconds": 12.387264025048353,
+        "real_time_factor": 4.968005838541879,
+        "controller_seconds": 0.12048821477219462,
+        "policy_inference_seconds": 0.8177730021998286,
+        "cross_track_rms_m": 498.526443939794,
+        "cross_track_max_m": 921.7505571471775,
+        "altitude_error_rms_m": 71.67200512841379,
+        "airspeed_error_rms_mps": 3.783300996131272,
+        "airspeed_min_mps": 13.076451450822288,
+        "max_abs_bank_deg": 48.48925697006175,
+        "max_abs_alpha_deg": 8.631674136841273,
+        "wind_ne_mps": [
+          0.0,
+          5.0
+        ]
+      }
+    },
+    {
+      "path_index": 4,
+      "wind_index": 0,
+      "seed": 0,
+      "classical": {
+        "finished": true,
+        "termination": null,
+        "simulated_seconds": 40.12,
+        "wall_seconds": 7.713432076969184,
+        "real_time_factor": 5.201316301182007,
+        "controller_seconds": 0.12298017868306488,
+        "policy_inference_seconds": 0.0,
+        "cross_track_rms_m": 4.739570817169025,
+        "cross_track_max_m": 13.984282614219762,
+        "altitude_error_rms_m": 2.173817492719516,
+        "airspeed_error_rms_mps": 0.36924106331781326,
+        "airspeed_min_mps": 13.922561591293023,
+        "max_abs_bank_deg": 42.80339255069577,
+        "max_abs_alpha_deg": 6.939324655308885,
+        "wind_ne_mps": [
+          0.0,
+          0.0
+        ]
+      },
+      "learned": {
+        "finished": false,
+        "termination": {
+          "termination": "ground"
+        },
+        "simulated_seconds": 87.83,
+        "wall_seconds": 16.747182561899535,
+        "real_time_factor": 5.2444642360212,
+        "controller_seconds": 0.17097302339971066,
+        "policy_inference_seconds": 1.163085953448899,
+        "cross_track_rms_m": 155.82392664500503,
+        "cross_track_max_m": 342.22063489425346,
+        "altitude_error_rms_m": 51.91572844501174,
+        "airspeed_error_rms_mps": 3.152530695998878,
+        "airspeed_min_mps": 12.919849556284495,
+        "max_abs_bank_deg": 49.14022296739981,
+        "max_abs_alpha_deg": 8.409127479202695,
+        "wind_ne_mps": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "path_index": 4,
+      "wind_index": 1,
+      "seed": 0,
+      "classical": {
+        "finished": true,
+        "termination": null,
+        "simulated_seconds": 42.79,
+        "wall_seconds": 8.220578748965636,
+        "real_time_factor": 5.205229620284837,
+        "controller_seconds": 0.13017193193081766,
+        "policy_inference_seconds": 0.0,
+        "cross_track_rms_m": 10.099454145558678,
+        "cross_track_max_m": 22.35703429811887,
+        "altitude_error_rms_m": 2.2902930462512314,
+        "airspeed_error_rms_mps": 0.44766087798857024,
+        "airspeed_min_mps": 13.96332254927052,
+        "max_abs_bank_deg": 44.34741521087338,
+        "max_abs_alpha_deg": 7.0125758952903645,
+        "wind_ne_mps": [
+          -5.0,
+          0.0
+        ]
+      },
+      "learned": {
+        "finished": false,
+        "termination": null,
+        "simulated_seconds": 88.89,
+        "wall_seconds": 14.468548833043315,
+        "real_time_factor": 6.143670731994404,
+        "controller_seconds": 0.16968096792697906,
+        "policy_inference_seconds": 1.1520076770102605,
+        "cross_track_rms_m": 596.8162385253772,
+        "cross_track_max_m": 1058.8065895058646,
+        "altitude_error_rms_m": 27.73136691649925,
+        "airspeed_error_rms_mps": 2.539294374599249,
+        "airspeed_min_mps": 11.48800891140749,
+        "max_abs_bank_deg": 52.87093501187431,
+        "max_abs_alpha_deg": 10.363157628749063,
+        "wind_ne_mps": [
+          -5.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "path_index": 4,
+      "wind_index": 2,
+      "seed": 0,
+      "classical": {
+        "finished": true,
+        "termination": null,
+        "simulated_seconds": 42.910000000000004,
+        "wall_seconds": 8.220244551077485,
+        "real_time_factor": 5.220039347171914,
+        "controller_seconds": 0.13103961967863142,
+        "policy_inference_seconds": 0.0,
+        "cross_track_rms_m": 10.030733822062908,
+        "cross_track_max_m": 26.896925792153077,
+        "altitude_error_rms_m": 1.7361679505363983,
+        "airspeed_error_rms_mps": 0.30265041840593077,
+        "airspeed_min_mps": 14.061024143254636,
+        "max_abs_bank_deg": 44.830231173022966,
+        "max_abs_alpha_deg": 8.068012863063512,
+        "wind_ne_mps": [
+          0.0,
+          5.0
+        ]
+      },
+      "learned": {
+        "finished": false,
+        "termination": null,
+        "simulated_seconds": 88.89,
+        "wall_seconds": 17.273670968948863,
+        "real_time_factor": 5.145982006939265,
+        "controller_seconds": 0.17277967592235655,
+        "policy_inference_seconds": 1.1634275150718167,
+        "cross_track_rms_m": 542.0596052580544,
+        "cross_track_max_m": 1164.9364880706985,
+        "altitude_error_rms_m": 64.58610766284909,
+        "airspeed_error_rms_mps": 3.7085533337079544,
+        "airspeed_min_mps": 11.109130726017344,
+        "max_abs_bank_deg": 52.751933495508084,
+        "max_abs_alpha_deg": 8.84222778719426,
+        "wind_ne_mps": [
+          0.0,
+          5.0
+        ]
+      }
+    },
+    {
+      "path_index": 5,
+      "wind_index": 0,
+      "seed": 0,
+      "classical": {
+        "finished": true,
+        "termination": null,
+        "simulated_seconds": 52.97,
+        "wall_seconds": 10.162156047997996,
+        "real_time_factor": 5.212476540392764,
+        "controller_seconds": 0.16211828216910362,
+        "policy_inference_seconds": 0.0,
+        "cross_track_rms_m": 5.077272069276145,
+        "cross_track_max_m": 12.430234748703727,
+        "altitude_error_rms_m": 2.4715678892443047,
+        "airspeed_error_rms_mps": 0.4438965285888887,
+        "airspeed_min_mps": 13.75465528761884,
+        "max_abs_bank_deg": 42.90830753776395,
+        "max_abs_alpha_deg": 6.948510118399048,
+        "wind_ne_mps": [
+          0.0,
+          0.0
+        ]
+      },
+      "learned": {
+        "finished": false,
+        "termination": {
+          "termination": "ground"
+        },
+        "simulated_seconds": 81.12,
+        "wall_seconds": 15.409228406962939,
+        "real_time_factor": 5.264377803845419,
+        "controller_seconds": 0.1575610089348629,
+        "policy_inference_seconds": 1.0625062615144998,
+        "cross_track_rms_m": 25.54035133830493,
+        "cross_track_max_m": 63.50302047674745,
+        "altitude_error_rms_m": 10.540199218266178,
+        "airspeed_error_rms_mps": 3.3121692009324843,
+        "airspeed_min_mps": 12.889794942415877,
+        "max_abs_bank_deg": 48.38028585255086,
+        "max_abs_alpha_deg": 8.78416859980732,
+        "wind_ne_mps": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "path_index": 5,
+      "wind_index": 1,
+      "seed": 0,
+      "classical": {
+        "finished": true,
+        "termination": null,
+        "simulated_seconds": 58.22,
+        "wall_seconds": 11.165702064987272,
+        "real_time_factor": 5.214181755983148,
+        "controller_seconds": 0.17795767402276397,
+        "policy_inference_seconds": 0.0,
+        "cross_track_rms_m": 13.049640092562164,
+        "cross_track_max_m": 38.75200882793419,
+        "altitude_error_rms_m": 2.2663176970299297,
+        "airspeed_error_rms_mps": 0.4247186091301223,
+        "airspeed_min_mps": 13.739660108674453,
+        "max_abs_bank_deg": 44.08000962936632,
+        "max_abs_alpha_deg": 7.542133476412675,
+        "wind_ne_mps": [
+          -5.0,
+          0.0
+        ]
+      },
+      "learned": {
+        "finished": false,
+        "termination": null,
+        "simulated_seconds": 113.49000000000001,
+        "wall_seconds": 18.553006180911325,
+        "real_time_factor": 6.117067977736499,
+        "controller_seconds": 0.21423939720261842,
+        "policy_inference_seconds": 1.457092399825342,
+        "cross_track_rms_m": 1111.0341894521116,
+        "cross_track_max_m": 2012.6407691626737,
+        "altitude_error_rms_m": 30.508927365543137,
+        "airspeed_error_rms_mps": 2.710048472486907,
+        "airspeed_min_mps": 10.558775400106335,
+        "max_abs_bank_deg": 47.67037919823872,
+        "max_abs_alpha_deg": 10.111708926806147,
+        "wind_ne_mps": [
+          -5.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "path_index": 5,
+      "wind_index": 2,
+      "seed": 0,
+      "classical": {
+        "finished": true,
+        "termination": null,
+        "simulated_seconds": 64.35,
+        "wall_seconds": 12.326536808046512,
+        "real_time_factor": 5.2204443958658056,
+        "controller_seconds": 0.1968395278090611,
+        "policy_inference_seconds": 0.0,
+        "cross_track_rms_m": 13.419705183775976,
+        "cross_track_max_m": 32.84570127765923,
+        "altitude_error_rms_m": 1.8168460818234102,
+        "airspeed_error_rms_mps": 0.31899703128186574,
+        "airspeed_min_mps": 13.933223311371307,
+        "max_abs_bank_deg": 45.5247044601245,
+        "max_abs_alpha_deg": 7.975727061517882,
+        "wind_ne_mps": [
+          0.0,
+          5.0
+        ]
+      },
+      "learned": {
+        "finished": false,
+        "termination": {
+          "termination": "ground"
+        },
+        "simulated_seconds": 61.0,
+        "wall_seconds": 12.414839418022893,
+        "real_time_factor": 4.913474749536024,
+        "controller_seconds": 0.11843637772835791,
+        "policy_inference_seconds": 0.7988547973800451,
+        "cross_track_rms_m": 509.6137256912532,
+        "cross_track_max_m": 965.5333817908612,
+        "altitude_error_rms_m": 41.75608446390235,
+        "airspeed_error_rms_mps": 4.320106404146349,
+        "airspeed_min_mps": 13.301245389760348,
+        "max_abs_bank_deg": 48.02812901036209,
+        "max_abs_alpha_deg": 8.336015229325799,
+        "wind_ne_mps": [
+          0.0,
+          5.0
+        ]
+      }
+    },
+    {
+      "path_index": 6,
+      "wind_index": 0,
+      "seed": 0,
+      "classical": {
+        "finished": true,
+        "termination": null,
+        "simulated_seconds": 53.53,
+        "wall_seconds": 10.19548533600755,
+        "real_time_factor": 5.250363100513448,
+        "controller_seconds": 0.16253500536549836,
+        "policy_inference_seconds": 0.0,
+        "cross_track_rms_m": 6.176402196214242,
+        "cross_track_max_m": 14.734377663603357,
+        "altitude_error_rms_m": 2.5823299477654036,
+        "airspeed_error_rms_mps": 0.42666308191516256,
+        "airspeed_min_mps": 13.738649662445418,
+        "max_abs_bank_deg": 43.946219277331004,
+        "max_abs_alpha_deg": 7.761835923825249,
+        "wind_ne_mps": [
+          0.0,
+          0.0
+        ]
+      },
+      "learned": {
+        "finished": false,
+        "termination": {
+          "termination": "ground"
+        },
+        "simulated_seconds": 93.66,
+        "wall_seconds": 18.587321922997944,
+        "real_time_factor": 5.03891848368512,
+        "controller_seconds": 0.18148408108390868,
+        "policy_inference_seconds": 1.2211525370366871,
+        "cross_track_rms_m": 457.0912220956204,
+        "cross_track_max_m": 966.7071535206807,
+        "altitude_error_rms_m": 55.8318130908128,
+        "airspeed_error_rms_mps": 3.5410464352980444,
+        "airspeed_min_mps": 13.117108857803261,
+        "max_abs_bank_deg": 51.09370997440199,
+        "max_abs_alpha_deg": 8.571629236316532,
+        "wind_ne_mps": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "path_index": 6,
+      "wind_index": 1,
+      "seed": 0,
+      "classical": {
+        "finished": true,
+        "termination": null,
+        "simulated_seconds": 63.14,
+        "wall_seconds": 12.016811153967865,
+        "real_time_factor": 5.254305754746893,
+        "controller_seconds": 0.1909728453028947,
+        "policy_inference_seconds": 0.0,
+        "cross_track_rms_m": 13.845630925413982,
+        "cross_track_max_m": 32.76480812814744,
+        "altitude_error_rms_m": 2.3379151748076508,
+        "airspeed_error_rms_mps": 0.375424961739454,
+        "airspeed_min_mps": 13.870934089435998,
+        "max_abs_bank_deg": 43.72628644919409,
+        "max_abs_alpha_deg": 7.873998747454256,
+        "wind_ne_mps": [
+          -5.0,
+          0.0
+        ]
+      },
+      "learned": {
+        "finished": false,
+        "termination": {
+          "termination": "ground"
+        },
+        "simulated_seconds": 49.77,
+        "wall_seconds": 10.01848217798397,
+        "real_time_factor": 4.967818389633077,
+        "controller_seconds": 0.09532305551692843,
+        "policy_inference_seconds": 0.649525225860998,
+        "cross_track_rms_m": 367.972722587981,
+        "cross_track_max_m": 703.4880048552562,
+        "altitude_error_rms_m": 32.33405093284402,
+        "airspeed_error_rms_mps": 4.68589340328678,
+        "airspeed_min_mps": 14.131540504011761,
+        "max_abs_bank_deg": 52.739297076893,
+        "max_abs_alpha_deg": 8.960009276508808,
+        "wind_ne_mps": [
+          -5.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "path_index": 6,
+      "wind_index": 2,
+      "seed": 0,
+      "classical": {
+        "finished": true,
+        "termination": null,
+        "simulated_seconds": 62.980000000000004,
+        "wall_seconds": 11.994121321942657,
+        "real_time_factor": 5.250905698675999,
+        "controller_seconds": 0.19157336105126888,
+        "policy_inference_seconds": 0.0,
+        "cross_track_rms_m": 15.14644441190954,
+        "cross_track_max_m": 46.12833613831595,
+        "altitude_error_rms_m": 2.3560497709066515,
+        "airspeed_error_rms_mps": 0.41142053473490175,
+        "airspeed_min_mps": 13.770108776886856,
+        "max_abs_bank_deg": 43.339779660965796,
+        "max_abs_alpha_deg": 7.402902744671555,
+        "wind_ne_mps": [
+          0.0,
+          5.0
+        ]
+      },
+      "learned": {
+        "finished": false,
+        "termination": {
+          "termination": "ground"
+        },
+        "simulated_seconds": 106.2,
+        "wall_seconds": 18.060004084021784,
+        "real_time_factor": 5.880397341324981,
+        "controller_seconds": 0.20276552147697657,
+        "policy_inference_seconds": 1.3791957189096138,
+        "cross_track_rms_m": 214.17703107617643,
+        "cross_track_max_m": 418.43595736740986,
+        "altitude_error_rms_m": 10.967711756955193,
+        "airspeed_error_rms_mps": 3.2306922935992626,
+        "airspeed_min_mps": 10.674020990778246,
+        "max_abs_bank_deg": 57.34042171450855,
+        "max_abs_alpha_deg": 10.182511384355056,
+        "wind_ne_mps": [
+          0.0,
+          5.0
+        ]
+      }
+    },
+    {
+      "path_index": 7,
+      "wind_index": 0,
+      "seed": 0,
+      "classical": {
+        "finished": true,
+        "termination": null,
+        "simulated_seconds": 56.81,
+        "wall_seconds": 10.841624846099876,
+        "real_time_factor": 5.239989467117248,
+        "controller_seconds": 0.17293877992779016,
+        "policy_inference_seconds": 0.0,
+        "cross_track_rms_m": 4.5820857330993405,
+        "cross_track_max_m": 12.123656956164579,
+        "altitude_error_rms_m": 2.046539972464053,
+        "airspeed_error_rms_mps": 0.3869901138984801,
+        "airspeed_min_mps": 14.174765345339726,
+        "max_abs_bank_deg": 43.34348911722778,
+        "max_abs_alpha_deg": 6.4950616502128735,
+        "wind_ne_mps": [
+          0.0,
+          0.0
+        ]
+      },
+      "learned": {
+        "finished": false,
+        "termination": null,
+        "simulated_seconds": 118.18,
+        "wall_seconds": 20.532655789982527,
+        "real_time_factor": 5.755709403050417,
+        "controller_seconds": 0.22710015799384564,
+        "policy_inference_seconds": 1.5361462521832436,
+        "cross_track_rms_m": 647.3376242179789,
+        "cross_track_max_m": 1269.0137285929695,
+        "altitude_error_rms_m": 162.46485348184953,
+        "airspeed_error_rms_mps": 2.7587575063424,
+        "airspeed_min_mps": 10.654676390099837,
+        "max_abs_bank_deg": 48.86736576982709,
+        "max_abs_alpha_deg": 10.75994726648448,
+        "wind_ne_mps": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "path_index": 7,
+      "wind_index": 1,
+      "seed": 0,
+      "classical": {
+        "finished": true,
+        "termination": null,
+        "simulated_seconds": 65.05,
+        "wall_seconds": 12.43734335503541,
+        "real_time_factor": 5.230216626098347,
+        "controller_seconds": 0.19797916221432388,
+        "policy_inference_seconds": 0.0,
+        "cross_track_rms_m": 14.359919251193649,
+        "cross_track_max_m": 35.91638813181304,
+        "altitude_error_rms_m": 1.728150627720703,
+        "airspeed_error_rms_mps": 0.33521732696444806,
+        "airspeed_min_mps": 14.114353785422498,
+        "max_abs_bank_deg": 45.63704836073252,
+        "max_abs_alpha_deg": 7.478803278296061,
+        "wind_ne_mps": [
+          -5.0,
+          0.0
+        ]
+      },
+      "learned": {
+        "finished": false,
+        "termination": {
+          "termination": "ground"
+        },
+        "simulated_seconds": 70.02,
+        "wall_seconds": 14.007337932940573,
+        "real_time_factor": 4.998808505600224,
+        "controller_seconds": 0.13537717296276242,
+        "policy_inference_seconds": 0.9271484375931323,
+        "cross_track_rms_m": 632.7838507684077,
+        "cross_track_max_m": 1161.1017522997322,
+        "altitude_error_rms_m": 59.95492125384623,
+        "airspeed_error_rms_mps": 3.8110719704512857,
+        "airspeed_min_mps": 13.032154362514781,
+        "max_abs_bank_deg": 47.312336824149625,
+        "max_abs_alpha_deg": 8.427427077444651,
+        "wind_ne_mps": [
+          -5.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "path_index": 7,
+      "wind_index": 2,
+      "seed": 0,
+      "classical": {
+        "finished": true,
+        "termination": null,
+        "simulated_seconds": 76.15,
+        "wall_seconds": 14.554281557095237,
+        "real_time_factor": 5.232137340566752,
+        "controller_seconds": 0.23158998985309154,
+        "policy_inference_seconds": 0.0,
+        "cross_track_rms_m": 10.424677885826934,
+        "cross_track_max_m": 32.236036703553964,
+        "altitude_error_rms_m": 1.912413777109928,
+        "airspeed_error_rms_mps": 0.35822571325496083,
+        "airspeed_min_mps": 14.149409484673765,
+        "max_abs_bank_deg": 43.56071198551676,
+        "max_abs_alpha_deg": 7.064485122400877,
+        "wind_ne_mps": [
+          0.0,
+          5.0
+        ]
+      },
+      "learned": {
+        "finished": false,
+        "termination": {
+          "termination": "ground"
+        },
+        "simulated_seconds": 80.12,
+        "wall_seconds": 15.933925642981194,
+        "real_time_factor": 5.02826496088818,
+        "controller_seconds": 0.1607860348885879,
+        "policy_inference_seconds": 1.1155302722472697,
+        "cross_track_rms_m": 719.1883948536278,
+        "cross_track_max_m": 1311.9812930339692,
+        "altitude_error_rms_m": 119.16892756217591,
+        "airspeed_error_rms_mps": 2.9473616189653282,
+        "airspeed_min_mps": 10.969689732077379,
+        "max_abs_bank_deg": 49.04559671373489,
+        "max_abs_alpha_deg": 8.868757788967915,
+        "wind_ne_mps": [
+          0.0,
+          5.0
+        ]
+      }
+    },
+    {
+      "path_index": 8,
+      "wind_index": 0,
+      "seed": 0,
+      "classical": {
+        "finished": true,
+        "termination": null,
+        "simulated_seconds": 51.18,
+        "wall_seconds": 11.911734261899255,
+        "real_time_factor": 4.2966035738140835,
+        "controller_seconds": 0.19231008342467248,
+        "policy_inference_seconds": 0.0,
+        "cross_track_rms_m": 6.062601133707269,
+        "cross_track_max_m": 16.567140928619235,
+        "altitude_error_rms_m": 2.935347918476956,
+        "airspeed_error_rms_mps": 0.45811463138390857,
+        "airspeed_min_mps": 13.857871769069785,
+        "max_abs_bank_deg": 44.21152373482377,
+        "max_abs_alpha_deg": 8.209678146375905,
+        "wind_ne_mps": [
+          0.0,
+          0.0
+        ]
+      },
+      "learned": {
+        "finished": false,
+        "termination": {
+          "termination": "ground"
+        },
+        "simulated_seconds": 83.93,
+        "wall_seconds": 19.53414108697325,
+        "real_time_factor": 4.296580004532192,
+        "controller_seconds": 0.19966337573714554,
+        "policy_inference_seconds": 1.5065447601955384,
+        "cross_track_rms_m": 39.84227057085596,
+        "cross_track_max_m": 54.06684814194952,
+        "altitude_error_rms_m": 7.804132501377704,
+        "airspeed_error_rms_mps": 3.267435391429294,
+        "airspeed_min_mps": 11.058995250902841,
+        "max_abs_bank_deg": 48.50071944096741,
+        "max_abs_alpha_deg": 9.016138858541193,
+        "wind_ne_mps": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "path_index": 8,
+      "wind_index": 1,
+      "seed": 0,
+      "classical": {
+        "finished": true,
+        "termination": null,
+        "simulated_seconds": 62.83,
+        "wall_seconds": 14.547039216966368,
+        "real_time_factor": 4.319091951489392,
+        "controller_seconds": 0.23293782013934106,
+        "policy_inference_seconds": 0.0,
+        "cross_track_rms_m": 14.391434921145494,
+        "cross_track_max_m": 38.45417589591573,
+        "altitude_error_rms_m": 2.340876417925622,
+        "airspeed_error_rms_mps": 0.4205746319605761,
+        "airspeed_min_mps": 13.813910701256994,
+        "max_abs_bank_deg": 43.0732755216958,
+        "max_abs_alpha_deg": 7.4830826035019085,
+        "wind_ne_mps": [
+          -5.0,
+          0.0
+        ]
+      },
+      "learned": {
+        "finished": false,
+        "termination": {
+          "termination": "ground"
+        },
+        "simulated_seconds": 88.49,
+        "wall_seconds": 15.33765294100158,
+        "real_time_factor": 5.769461621043918,
+        "controller_seconds": 0.16948628018144518,
+        "policy_inference_seconds": 1.1392634160583839,
+        "cross_track_rms_m": 87.797436110739,
+        "cross_track_max_m": 146.5559726029909,
+        "altitude_error_rms_m": 47.48307168146489,
+        "airspeed_error_rms_mps": 2.914025404399589,
+        "airspeed_min_mps": 12.205338209660336,
+        "max_abs_bank_deg": 50.026203532666,
+        "max_abs_alpha_deg": 8.583995829467604,
+        "wind_ne_mps": [
+          -5.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "path_index": 8,
+      "wind_index": 2,
+      "seed": 0,
+      "classical": {
+        "finished": true,
+        "termination": null,
+        "simulated_seconds": 63.1,
+        "wall_seconds": 12.929665148025379,
+        "real_time_factor": 4.880250128491274,
+        "controller_seconds": 0.20644496206659824,
+        "policy_inference_seconds": 0.0,
+        "cross_track_rms_m": 14.232212021896876,
+        "cross_track_max_m": 38.52249535898745,
+        "altitude_error_rms_m": 2.343298493722237,
+        "airspeed_error_rms_mps": 0.37080420410868964,
+        "airspeed_min_mps": 13.794574747107704,
+        "max_abs_bank_deg": 44.16741382360694,
+        "max_abs_alpha_deg": 7.961958641888687,
+        "wind_ne_mps": [
+          0.0,
+          5.0
+        ]
+      },
+      "learned": {
+        "finished": false,
+        "termination": null,
+        "simulated_seconds": 111.97,
+        "wall_seconds": 19.22626698599197,
+        "real_time_factor": 5.823803449810616,
+        "controller_seconds": 0.22712819324806333,
+        "policy_inference_seconds": 1.579484262270853,
+        "cross_track_rms_m": 1104.552612192886,
+        "cross_track_max_m": 2006.2941574245772,
+        "altitude_error_rms_m": 25.420010197588777,
+        "airspeed_error_rms_mps": 2.7048311513094183,
+        "airspeed_min_mps": 10.024952370839898,
+        "max_abs_bank_deg": 48.734516219694385,
+        "max_abs_alpha_deg": 10.615216274476339,
+        "wind_ne_mps": [
+          0.0,
+          5.0
+        ]
+      }
+    },
+    {
+      "path_index": 9,
+      "wind_index": 0,
+      "seed": 0,
+      "classical": {
+        "finished": true,
+        "termination": null,
+        "simulated_seconds": 41.83,
+        "wall_seconds": 8.531659413012676,
+        "real_time_factor": 4.9029148932269795,
+        "controller_seconds": 0.1361978278728202,
+        "policy_inference_seconds": 0.0,
+        "cross_track_rms_m": 3.499228683061888,
+        "cross_track_max_m": 11.00077408640417,
+        "altitude_error_rms_m": 1.917996399877765,
+        "airspeed_error_rms_mps": 0.5285232094313509,
+        "airspeed_min_mps": 13.799709670469744,
+        "max_abs_bank_deg": 43.141492285063656,
+        "max_abs_alpha_deg": 6.2604983255415645,
+        "wind_ne_mps": [
+          0.0,
+          0.0
+        ]
+      },
+      "learned": {
+        "finished": false,
+        "termination": {
+          "termination": "ground"
+        },
+        "simulated_seconds": 77.01,
+        "wall_seconds": 14.644176510977559,
+        "real_time_factor": 5.258745682440512,
+        "controller_seconds": 0.14920776791404933,
+        "policy_inference_seconds": 1.003160192631185,
+        "cross_track_rms_m": 267.4786423494519,
+        "cross_track_max_m": 536.4471918596438,
+        "altitude_error_rms_m": 62.90426769529998,
+        "airspeed_error_rms_mps": 3.2221779652339397,
+        "airspeed_min_mps": 13.116466979861084,
+        "max_abs_bank_deg": 47.308401293374615,
+        "max_abs_alpha_deg": 8.379527805672367,
+        "wind_ne_mps": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "path_index": 9,
+      "wind_index": 1,
+      "seed": 0,
+      "classical": {
+        "finished": true,
+        "termination": null,
+        "simulated_seconds": 58.47,
+        "wall_seconds": 11.104568485054187,
+        "real_time_factor": 5.265400459161983,
+        "controller_seconds": 0.17649940634146333,
+        "policy_inference_seconds": 0.0,
+        "cross_track_rms_m": 8.241665887875673,
+        "cross_track_max_m": 28.01008909009861,
+        "altitude_error_rms_m": 1.310595494926085,
+        "airspeed_error_rms_mps": 0.36334614518892727,
+        "airspeed_min_mps": 14.235472704686192,
+        "max_abs_bank_deg": 42.75249009405763,
+        "max_abs_alpha_deg": 5.704059952943433,
+        "wind_ne_mps": [
+          -5.0,
+          0.0
+        ]
+      },
+      "learned": {
+        "finished": false,
+        "termination": {
+          "termination": "ground"
+        },
+        "simulated_seconds": 74.18,
+        "wall_seconds": 13.663415450020693,
+        "real_time_factor": 5.429096426976292,
+        "controller_seconds": 0.14224274375010282,
+        "policy_inference_seconds": 0.95366933895275,
+        "cross_track_rms_m": 446.1475571349194,
+        "cross_track_max_m": 826.6760467224371,
+        "altitude_error_rms_m": 119.21985784542233,
+        "airspeed_error_rms_mps": 2.661424425601057,
+        "airspeed_min_mps": 12.932443203432745,
+        "max_abs_bank_deg": 47.85116427107767,
+        "max_abs_alpha_deg": 8.487314353580016,
+        "wind_ne_mps": [
+          -5.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "path_index": 9,
+      "wind_index": 2,
+      "seed": 0,
+      "classical": {
+        "finished": true,
+        "termination": null,
+        "simulated_seconds": 51.82,
+        "wall_seconds": 9.870878512971103,
+        "real_time_factor": 5.24978601771914,
+        "controller_seconds": 0.1571927813347429,
+        "policy_inference_seconds": 0.0,
+        "cross_track_rms_m": 12.381850876047308,
+        "cross_track_max_m": 33.412511947147394,
+        "altitude_error_rms_m": 1.5606853011973538,
+        "airspeed_error_rms_mps": 0.3672068297998419,
+        "airspeed_min_mps": 14.258031318205054,
+        "max_abs_bank_deg": 45.41602317024798,
+        "max_abs_alpha_deg": 7.828666362594954,
+        "wind_ne_mps": [
+          0.0,
+          5.0
+        ]
+      },
+      "learned": {
+        "finished": false,
+        "termination": null,
+        "simulated_seconds": 92.33,
+        "wall_seconds": 15.079817428952083,
+        "real_time_factor": 6.1227531722455435,
+        "controller_seconds": 0.17523139039985836,
+        "policy_inference_seconds": 1.1764914855593815,
+        "cross_track_rms_m": 530.5531878256762,
+        "cross_track_max_m": 966.6798463019952,
+        "altitude_error_rms_m": 33.08832923620839,
+        "airspeed_error_rms_mps": 2.737237555471382,
+        "airspeed_min_mps": 12.348776733026423,
+        "max_abs_bank_deg": 47.5166068842737,
+        "max_abs_alpha_deg": 9.208309669195296,
+        "wind_ne_mps": [
+          0.0,
+          5.0
+        ]
       }
     }
   ]

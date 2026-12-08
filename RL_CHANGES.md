@@ -18,7 +18,7 @@ train.py CLI
 
 ## Context
 
-We are training an RL policy to follow pre-planned paths for a fixed-wing UAV (Skywalker X8) in wind. The baseline is a classical autopilot from Benders et al. (2018) that already handles wind well — it uses an EKF wind estimate for crab-angle compensation and a LOS guidance law. Our earlier analysis showed that at ≤8 m/s steady wind the classical controller keeps cross-track error to a ~3m RMS floor, mostly from turn lag and LOS damping. This means the RL agent won't beat the classical controller by doing the same job slightly better — it needs harder conditions and richer information to demonstrate an advantage.
+Our earlier analysis showed that at ≤8 m/s steady wind the classical controller keeps cross-track error to a ~3m RMS floor, mostly from turn lag and LOS damping. This means the RL agent won't beat the classical controller by doing the same job slightly better — it needs harder conditions and richer information to demonstrate an advantage.
 
 The simplified codebase (`benders/` + `rl/`) had been refactored from an older `bendersetal/` layout, but the refactor stripped out several features that were critical for meaningful training. This work restores and improves those features.
 

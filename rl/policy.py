@@ -123,8 +123,3 @@ def load_policy(path, device="cpu"):
     policy.eval()
     return policy, checkpoint.get("metadata", {})
 
-
-def behavior_cloning_loss(policy, observations, expert_actions):
-    """Squared action error on normalized DAgger labels."""
-    prediction = torch.tanh(policy.actor(observations))
-    return torch.mean(torch.sum((prediction - expert_actions) ** 2, dim=-1))

@@ -94,8 +94,8 @@ def run_episode(env, episode_options, policy=None, trace=None):
     }
 
 
-def compare(policy, episodes, traces=None, deterministic_only=False):
-    """Fly sampled training-style episodes with both controllers (or just classical).
+def compare(policy, episodes, traces=None, deterministic_only=False, verbose: bool=False):
+    """Fly every path/wind/seed with both controllers.
 
     Pass ``deterministic_only=True`` to skip the learned-policy runs entirely.
     ``policy`` is ignored when ``deterministic_only`` is True.
@@ -112,8 +112,6 @@ def compare(policy, episodes, traces=None, deterministic_only=False):
     try:
         for path_index, episode_options in enumerate(episodes):
             case_trace = {"classical": {}}
-            if not deterministic_only:
-                case_trace["learned"] = {}
             case = {
                 "path_index": path_index,
                 "seed": int(episode_options["sim_seed"]),
@@ -123,6 +121,8 @@ def compare(policy, episodes, traces=None, deterministic_only=False):
             if not deterministic_only:
                 case["learned"] = run_episode(
                     learned_env, episode_options, policy, case_trace["learned"])
+            if verbose:
+                print(case["learned"])
             results.append(case)
             if traces is not None:
                 traces.append(case_trace)
@@ -152,6 +152,8 @@ def main(argv=None):
     parser.add_argument("--drift-magnitude", type=float, default=2.0,
                         help="max wind drift per event [m/s]")
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--verbose", "-v", action="store_true",
+                        help="print per-episode path corners and progress")
     parser.add_argument("--no-traces", action="store_true",
                         help="skip writing per-step traces (<output>.npz) for plotting")
     args = parser.parse_args(argv)
@@ -187,9 +189,9 @@ def main(argv=None):
     planning_seconds = time.perf_counter() - planning_started
     traces = [] if not args.no_traces else None
     results = compare(policy, episodes, traces,
-                      deterministic_only=args.deterministic_only)
+                      deterministic_only=args.deterministic_only, verbose=args.verbose)
 
-    output = Path(args.output)
+    output = Path(args.output) if args.output is not None else Path(f"rl/results/comparison_{metadata["stage"]}.json")  
     output.parent.mkdir(parents=True, exist_ok=True)
     doc = {
         "planning_wind_ne_mps": [args.plan_wind_n, args.plan_wind_e],
